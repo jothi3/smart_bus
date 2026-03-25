@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBus TN</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#060d1a;--surface:#0d1826;--surface2:#152035;--border:#1e3050;
+  --accent:#f97316;--cyan:#22d3ee;--green:#4ade80;--red:#f87171;
+  --text:#e8f0fe;--muted:#4d6a8a;--sub:#7a9ab8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(249,115,22,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,.025) 1px,transparent 1px);background-size:36px 36px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-200px;right:-200px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.06),transparent 65%);pointer-events:none;z-index:0}
+
+/* TOPNAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(6,13,26,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'Space Mono',monospace;font-size:.95rem;color:var(--accent);display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.nav-user{font-size:.72rem;font-family:'Space Mono',monospace;color:var(--muted)}
+
+/* PAGES */
+.page{display:none;padding:76px 18px 88px;max-width:480px;margin:0 auto;position:relative;z-index:1;min-height:100vh}
+.page.active{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.6)}}
+
+/* TYPOGRAPHY */
+.page-title{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;line-height:1.15;margin-bottom:5px}
+.hi{color:var(--accent)}
+.page-sub{font-size:.82rem;color:var(--muted);margin-bottom:24px}
+
+/* INPUTS */
+.field{margin-bottom:14px}
+.field-label{display:flex;align-items:center;gap:6px;font-size:.68rem;font-family:'Space Mono',monospace;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.req{color:var(--accent)}
+.field-wrap{position:relative}
+.field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none;z-index:1}
+input,textarea,select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px 14px 12px 38px;color:var(--text);font-family:'Sora',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+input.no-icon,textarea.no-icon{padding-left:14px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+input.err{border-color:var(--red)!important}
+input.ok{border-color:var(--green)!important}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234d6a8a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+select option{background:var(--surface2)}
+textarea{resize:vertical;min-height:90px;padding-top:12px}
+.field-hint{font-size:.68rem;color:var(--muted);margin-top:4px}
+.field-error{font-size:.68rem;color:var(--red);margin-top:4px;display:none}
+.field-error.show{display:block}
+
+/* PASSWORD STRENGTH */
+.pw-bars{display:flex;gap:3px;margin-top:8px}
+.pw-bar{flex:1;height:3px;border-radius:3px;background:var(--border);transition:background .3s}
+.pw-bar.weak{background:var(--red)}
+.pw-bar.fair{background:#f59e0b}
+.pw-bar.good{background:var(--cyan)}
+.pw-bar.strong{background:var(--green)}
+.pw-lbl{font-size:.65rem;color:var(--muted);font-family:'Space Mono',monospace;margin-top:4px}
+
+/* TOGGLE PW */
+.toggle-pw{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:.8rem;background:none;border:none;padding:2px;transition:color .2s}
+.toggle-pw:hover{color:var(--accent)}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:11px;font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.04em;text-transform:uppercase;text-align:center;margin-top:6px}
+.btn-primary{background:var(--accent);color:#060d1a}
+.btn-primary:hover{background:#fb923c;box-shadow:0 8px 28px rgba(249,115,22,.3);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1px solid rgba(248,113,113,.3);color:var(--red)}
+.btn-danger:hover{background:rgba(248,113,113,.1)}
+.btn-cyan{background:var(--cyan);color:#060d1a}
+.btn-cyan:hover{box-shadow:0 8px 24px rgba(34,211,238,.25);transform:translateY(-1px)}
+.link{color:var(--cyan);cursor:pointer;text-decoration:underline;font-size:.87rem}
+.text-center{text-align:center;margin-top:14px;font-size:.87rem}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(13,24,38,0.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:10px 0 16px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 10px;border-radius:11px;transition:all .2s;color:var(--muted);font-size:.6rem;font-family:'Space Mono',monospace;user-select:none}
+.nav-item i{font-size:1rem;transition:color .2s,transform .2s}
+.nav-item.active,.nav-item:hover{color:var(--accent)}
+.nav-item.active i,.nav-item:hover i{transform:scale(1.15)}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:10px 20px;border-radius:30px;font-size:.78rem;font-family:'Space Mono',monospace;opacity:0;transition:all .3s;z-index:400;white-space:nowrap;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════
+   AUTH PAGES
+═══════════════════════════════ */
+.auth-hero{text-align:center;margin-bottom:28px;padding-top:8px}
+.auth-icon{font-size:3rem;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.demo-hint{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.18);border-radius:11px;padding:11px 14px;font-size:.76rem;margin-bottom:18px;color:var(--muted);font-family:'Space Mono',monospace;text-align:center}
+.demo-hint span{color:var(--cyan)}
+.divider-or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:.72rem;font-family:'Space Mono',monospace}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* STEP INDICATOR */
+.steps{display:flex;align-items:center;margin-bottom:24px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);transition:all .3s;background:var(--surface)}
+.step-circle.active{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.1)}
+.step-circle.done{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+.step-lbl{font-size:.58rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;text-align:center}
+.step-lbl.active{color:var(--accent)}
+.step-lbl.done{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 4px;margin-bottom:16px;transition:background .3s}
+.step-line.done{background:var(--green)}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 18px;animation:fadeUp .3s ease}
+.sec-label{font-size:.65rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 11px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-label:first-child{margin-top:0}
+
+/* BUS SELECTION CARD */
+.bus-options{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.bus-opt{border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.bus-opt:hover{border-color:rgba(249,115,22,.4)}
+.bus-opt.selected{border-color:var(--accent);background:rgba(249,115,22,.06)}
+.bus-opt-header{display:flex;justify-content:space-between;align-items:center}
+.bus-opt-num{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent)}
+.bus-opt-corp{font-size:.68rem;color:var(--muted)}
+.bus-opt-route{font-size:.77rem;color:var(--sub);margin-top:4px;display:flex;align-items:center;gap:5px}
+.bus-opt-meta{display:flex;gap:12px;margin-top:7px;font-size:.7rem;color:var(--muted)}
+.bus-opt-meta i{color:var(--accent);margin-right:3px}
+.no-bus{text-align:center;padding:20px;color:var(--muted);font-size:.82rem}
+.no-bus i{font-size:1.5rem;display:block;margin-bottom:8px;opacity:.3}
+
+/* ═══════════════════════════════
+   HOME
+═══════════════════════════════ */
+.greeting{background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(34,211,238,.05));border:1px solid rgba(249,115,22,.15);border-radius:18px;padding:18px;margin-bottom:20px;position:relative;overflow:hidden}
+.greeting::after{content:'🚌';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:2.8rem;opacity:.12}
+.greeting-tag{font-size:.65rem;color:var(--accent);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.greeting-name{font-size:1.3rem;font-weight:600}
+.greeting-sub{font-size:.78rem;color:var(--muted);margin-top:3px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px 10px;text-align:center}
+.stat-num{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent)}
+.stat-lbl{font-size:.67rem;color:var(--muted);margin-top:3px}
+.section-lbl{font-family:'Space Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;margin-top:18px;display:flex;align-items:center;gap:8px}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 14px;cursor:pointer;transition:all .2s;user-select:none;position:relative;overflow:hidden}
+.quick-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(249,115,22,.05),transparent);opacity:0;transition:opacity .2s}
+.quick-card:hover{border-color:rgba(249,115,22,.35);transform:translateY(-2px);box-shadow:0 8px 28px rgba(249,115,22,.08)}
+.quick-card:hover::before{opacity:1}
+.quick-icon{font-size:1.5rem;margin-bottom:9px;display:block}
+.quick-title{font-weight:600;font-size:.9rem}
+.quick-sub{font-size:.72rem;color:var(--muted);margin-top:3px}
+.fav-bus{background:var(--surface);border:1px solid rgba(249,115,22,.2);border-radius:13px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.fav-icon{width:38px;height:38px;border-radius:10px;background:rgba(249,115,22,.1);display:flex;align-items:center;justify-content:center;color:var(--accent);font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700}
+
+/* ═══════════════════════════════
+   BUS SEARCH
+═══════════════════════════════ */
+.bs-hero{background:linear-gradient(160deg,rgba(21,32,53,.9),rgba(6,13,26,.9));border:1px solid var(--border);border-radius:18px;padding:20px 16px 0;margin-bottom:14px;position:relative;overflow:hidden}
+.bs-hero::after{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.06),transparent 70%);pointer-events:none}
+.bs-tag{font-size:.64rem;font-family:'Space Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:5px}
+.bs-h{font-size:1.25rem;font-weight:700;margin-bottom:3px}
+.bs-h span{color:var(--accent)}
+.bs-sub{font-size:.78rem;color:var(--muted);margin-bottom:18px}
+.bs-card{background:var(--surface2);border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:0;position:relative}
+.bs-swap{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent);font-size:.8rem;transition:all .2s;z-index:10}
+.bs-swap:hover{background:var(--accent);color:#060d1a}
+.bs-field{margin-bottom:11px;position:relative}
+.bs-field:last-of-type{margin-bottom:0}
+.bs-flabel{font-size:.63rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.bs-fdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-go{background:#4ade80}
+.dot-stop{background:#f87171}
+.bs-finput{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 34px 11px 12px;color:var(--text);font-family:'Sora',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.bs-finput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.bs-finput::placeholder{color:var(--muted)}
+.bs-fclear{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:.72rem;padding:3px;display:none}
+.bs-fclear.show{display:block}
+.bs-fclear:hover{color:var(--red)}
+.bs-ac{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:11px;max-height:185px;overflow-y:auto;z-index:200;display:none;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+.bs-ac.open{display:block}
+.bs-ac-item{padding:10px 12px;font-size:.84rem;cursor:pointer;transition:background .12s;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.bs-ac-item:last-child{border-bottom:none}
+.bs-ac-item:hover,.bs-ac-item.hi{background:var(--surface2)}
+.bs-ac-icon{color:var(--muted);font-size:.72rem;width:13px;flex-shrink:0}
+.bs-sbtn{width:100%;padding:12px;border:none;border-radius:11px;background:var(--accent);color:#060d1a;font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:all .2s;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bs-sbtn:hover{background:#fb923c;box-shadow:0 8px 28px rgba(249,115,22,.25);transform:translateY(-1px)}
+.bs-rcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:11px;overflow:hidden;transition:border-color .2s;animation:fadeUp .25s ease}
+.bs-rcard:hover{border-color:rgba(249,115,22,.3)}
+.bs-rhead{padding:13px 15px;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bs-rnum{font-family:'Space Mono',monospace;font-size:1.35rem;font-weight:700;color:var(--accent);line-height:1}
+.bs-rname{font-size:.76rem;color:var(--muted);margin-top:3px}
+.bs-rbadges{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.bs-jp{padding:0 15px 11px;display:flex;align-items:center}
+.bs-jp-stop{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px}
+.bs-jp-dot{width:9px;height:9px;border-radius:50%;background:var(--green);border:2px solid var(--bg)}
+.bs-jp-dot.end{background:var(--red)}
+.bs-jp-name{font-size:.68rem;color:var(--text);font-weight:600;text-align:center;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs-jp-type{font-size:.6rem;color:var(--muted)}
+.bs-jp-line{flex:1;height:2px;background:linear-gradient(90deg,var(--green),var(--red));position:relative;margin-bottom:14px}
+.bs-jp-line::after{content:'▶';position:absolute;right:-3px;top:-6px;color:var(--accent);font-size:.65rem}
+.bs-rmeta{display:flex;border-top:1px solid var(--border)}
+.bs-rmi{flex:1;padding:9px 6px;text-align:center;border-right:1px solid var(--border);font-size:.7rem}
+.bs-rmi:last-child{border-right:none}
+.bs-rmi-val{font-family:'Space Mono',monospace;font-weight:700;color:var(--text);font-size:.77rem}
+.bs-rmi-lbl{color:var(--muted);font-size:.6rem;margin-top:2px}
+.bs-live{display:flex;justify-content:space-between;align-items:center;padding:8px 15px;background:rgba(249,115,22,.03);border-top:1px solid rgba(249,115,22,.07)}
+.bs-live-l{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.bs-ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.bs-ltime{font-family:'Space Mono',monospace;color:var(--green);font-weight:700;margin-left:4px}
+.bs-expand{font-size:.65rem;color:var(--muted);cursor:pointer;padding:3px 8px;border-radius:6px;background:var(--surface2);transition:all .2s}
+.bs-expand:hover{color:var(--accent)}
+.bs-stops{border-top:1px solid var(--border);padding:12px 15px;display:none}
+.bs-stops.open{display:block;animation:fadeUp .2s ease}
+.bs-slabel{font-size:.63rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.bs-srow{display:flex;align-items:center;gap:9px;padding:5px 0;position:relative}
+.bs-srow::before{content:'';position:absolute;left:10px;top:18px;bottom:-5px;width:2px;background:var(--border)}
+.bs-srow:last-child::before{display:none}
+.bs-scirc{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.58rem;font-family:'Space Mono',monospace;color:var(--muted);flex-shrink:0;z-index:1}
+.bs-scirc.sf{background:rgba(74,222,128,.12);border-color:var(--green);color:var(--green)}
+.bs-scirc.st{background:rgba(248,113,113,.12);border-color:var(--red);color:var(--red)}
+.bs-sname{font-size:.82rem;font-weight:500}
+.bs-stag{font-size:.6rem;font-family:'Space Mono',monospace;padding:2px 6px;border-radius:6px;margin-left:5px}
+.tag-from{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.tag-to{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.bs-status{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin:14px 0 12px;display:flex;align-items:center;justify-content:space-between;font-size:.76rem}
+.bs-cnt{font-family:'Space Mono',monospace;color:var(--accent);background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.18);padding:3px 10px;border-radius:9px;font-size:.68rem}
+.bs-sort-row{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.bs-chip{padding:5px 12px;border-radius:20px;font-size:.68rem;font-family:'Space Mono',monospace;border:1px solid var(--border);cursor:pointer;white-space:nowrap;color:var(--muted);background:transparent;transition:all .2s;flex-shrink:0}
+.bs-chip.active{background:var(--accent);color:#060d1a;border-color:var(--accent)}
+.bs-welcome{text-align:center;padding:32px 16px}
+.bs-welcome-icon{font-size:2.8rem;margin-bottom:10px}
+.bs-welcome-title{font-size:.93rem;font-weight:600;margin-bottom:6px}
+.bs-welcome-sub{font-size:.79rem;color:var(--muted);line-height:1.6}
+.bs-qchips{margin:16px 0 0;text-align:left}
+.bs-qlabel{font-size:.63rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.bs-qchip{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;margin:3px;cursor:pointer;font-size:.76rem;transition:all .2s}
+.bs-qchip:hover{border-color:var(--accent);color:var(--accent)}
+.bs-empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.bs-empty i{font-size:2rem;opacity:.2;display:block;margin-bottom:10px}
+.bs-empty p{font-size:.84rem}
+
+/* ═══════════════════════════════
+   ROUTES
+═══════════════════════════════ */
+.search-bar{position:relative;margin-bottom:13px}
+.search-bar input{padding-left:40px}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.84rem;pointer-events:none}
+.tab-row{display:flex;gap:7px;margin-bottom:15px;overflow-x:auto;padding-bottom:2px}
+.tab{padding:5px 14px;border-radius:20px;font-size:.72rem;font-family:'Space Mono',monospace;border:1px solid var(--border);cursor:pointer;white-space:nowrap;transition:all .2s;color:var(--muted);background:transparent;flex-shrink:0}
+.tab.active-tab{background:var(--accent);color:#060d1a;border-color:var(--accent);font-weight:700}
+.route-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:11px;animation:fadeUp .3s ease}
+.route-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:8px}
+.route-name{font-weight:700;font-size:.9rem;flex:1}
+.badge{font-family:'Space Mono',monospace;font-size:.65rem;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap}
+.badge-g{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.badge-o{background:rgba(249,115,22,.1);color:var(--accent);border:1px solid rgba(249,115,22,.2)}
+.badge-r{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.route-stops{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--muted);margin-bottom:11px;flex-wrap:wrap}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.sline{flex:1;height:1px;background:var(--border);min-width:10px}
+.route-meta{display:flex;gap:13px;font-size:.75rem}
+.rmi{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.rmi i{color:var(--accent);font-size:.76rem}
+.live-bus{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.77rem}
+.ldot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;animation:blink 1.5s infinite}
+.live-time{font-family:'Space Mono',monospace;color:var(--green);font-weight:700}
+
+/* ═══════════════════════════════
+   COMPLAINTS
+═══════════════════════════════ */
+.complaint-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;animation:fadeUp .3s ease}
+.c-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:8px}
+.c-subject{font-weight:600;font-size:.9rem;flex:1}
+.c-desc{font-size:.81rem;color:var(--muted);line-height:1.5}
+.c-time{font-size:.69rem;color:var(--muted);font-family:'Space Mono',monospace;margin-top:6px}
+
+/* ═══════════════════════════════
+   REMINDERS
+═══════════════════════════════ */
+.reminder-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;animation:fadeUp .3s ease}
+.r-icon{width:36px;height:36px;border-radius:10px;background:rgba(249,115,22,.1);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0}
+.r-text{font-size:.86rem}
+.r-time{font-size:.71rem;color:var(--muted);margin-top:2px;font-family:'Space Mono',monospace}
+.r-del{color:var(--muted);cursor:pointer;padding:6px;border-radius:6px;transition:color .2s;background:none;border:none;font-size:.82rem;margin-left:auto}
+.r-del:hover{color:var(--red)}
+
+/* ═══════════════════════════════
+   PROFILE
+═══════════════════════════════ */
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ea580c);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;border:3px solid rgba(249,115,22,.25);box-shadow:0 0 24px rgba(249,115,22,.2)}
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:32px 20px;color:var(--muted)}
+.empty-state i{font-size:2.2rem;margin-bottom:10px;opacity:.25;display:block}
+.empty-state p{font-size:.84rem}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="brand"><span class="brand-dot"></span>SMARTBUS TN</div>
+  <div class="nav-user" id="navUser"></div>
+</nav>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="pg-login" class="page active">
+  <div class="auth-hero">
+    <span class="auth-icon">🚌</span>
+    <div class="page-title">Welcome <span class="hi">Back</span></div>
+    <div class="page-sub">Sign in to your SmartBus account</div>
+  </div>
+  <div class="demo-hint">Demo: user <span>demo</span> / pass <span>1234</span></div>
+  <div class="field">
+    <div class="field-label"><i class="fas fa-user"></i> Username</div>
+    <div class="field-wrap">
+      <i class="fas fa-user field-icon"></i>
+      <input id="luser" placeholder="Enter username" type="text" autocomplete="username">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label"><i class="fas fa-lock"></i> Password</div>
+    <div class="field-wrap">
+      <i class="fas fa-lock field-icon"></i>
+      <input id="lpass" placeholder="Enter password" type="password" autocomplete="current-password">
+      <button class="toggle-pw" onclick="togglePw('lpass',this)"><i class="fas fa-eye"></i></button>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="btnLogin">Sign In →</button>
+  <div class="divider-or">or</div>
+  <div class="text-center">New user? <span class="link" id="toRegister">Create an account</span></div>
+</div>
+
+<!-- ═══════════ REGISTER (Multi-step) ═══════════ -->
+<div id="pg-register" class="page">
+  <div style="margin-bottom:4px">
+    <div class="page-title">Create <span class="hi">Account</span></div>
+    <div class="page-sub">Join SmartBus in seconds</div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps" id="regSteps">
+    <div class="step">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-lbl active" id="sl1">Account</div>
+    </div>
+    <div class="step-line" id="stl1"></div>
+    <div class="step">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-lbl" id="sl2">Profile</div>
+    </div>
+    <div class="step-line" id="stl2"></div>
+    <div class="step">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-lbl" id="sl3">Route</div>
+    </div>
+  </div>
+
+  <!-- Step 1: Account -->
+  <div class="form-card" id="regStep1">
+    <div class="sec-label">Account Details</div>
+    <div class="field">
+      <div class="field-label"><i class="fas fa-at field-icon" style="position:static;transform:none;font-size:.78rem"></i> Username <span class="req">*</span></div>
+      <div class="field-wrap">
+        <i class="fas fa-at field-icon"></i>
+        <input id="ruser" placeholder="Choose a username" type="text" autocomplete="username">
+      </div>
+      <div class="field-error" id="ruser-err">Username is required</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Password <span class="req">*</span></div>
+      <div class="field-wrap">
+        <i class="fas fa-lock field-icon"></i>
+        <input id="rpass" placeholder="Min 4 characters" type="password" autocomplete="new-password">
+        <button class="toggle-pw" onclick="togglePw('rpass',this)"><i class="fas fa-eye"></i></button>
+      </div>
+      <div class="pw-bars"><div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div><div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div></div>
+      <div class="pw-lbl" id="pwLbl">—</div>
+      <div class="field-error" id="rpass-err">Password must be at least 4 chars</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Confirm Password <span class="req">*</span></div>
+      <div class="field-wrap">
+        <i class="fas fa-lock field-icon"></i>
+        <input id="rpass2" placeholder="Repeat password" type="password">
+      </div>
+      <div class="field-error" id="rpass2-err">Passwords do not match</div>
+    </div>
+    <button class="btn btn-primary" id="btnStep1">Continue →</button>
+    <button class="btn btn-outline" id="toLogin">← Back to Login</button>
+  </div>
+
+  <!-- Step 2: Profile -->
+  <div class="form-card" id="regStep2" style="display:none">
+    <div class="sec-label">Personal Info</div>
+    <div class="field">
+      <div class="field-label">Full Name <span class="req">*</span></div>
+      <div class="field-wrap">
+        <i class="fas fa-user field-icon"></i>
+        <input id="rname" placeholder="Your full name" type="text">
+      </div>
+      <div class="field-error" id="rname-err">Full name is required</div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <div class="field-label">Age</div>
+        <div class="field-wrap">
+          <i class="fas fa-birthday-cake field-icon"></i>
+          <input id="rage" placeholder="25" type="number" min="5" max="120">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Gender</div>
+        <div class="field-wrap">
+          <i class="fas fa-venus-mars field-icon"></i>
+          <select id="rgender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Mobile</div>
+      <div class="field-wrap">
+        <i class="fas fa-phone field-icon"></i>
+        <input id="rphone" placeholder="+91 99999 99999" type="tel">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">City / District</div>
+      <div class="field-wrap">
+        <i class="fas fa-map-marker-alt field-icon"></i>
+        <select id="rcity">
+          <option value="">Select your city</option>
+          <option>Chennai</option><option>Coimbatore</option><option>Madurai</option>
+          <option>Trichy</option><option>Salem</option><option>Tirunelveli</option>
+          <option>Vellore</option><option>Erode</option><option>Dharmapuri</option>
+          <option>Villupuram</option><option>Cuddalore</option><option>Nagapattinam</option>
+          <option>Thanjavur</option><option>Pudukkottai</option><option>Dindigul</option>
+          <option>Virudhunagar</option><option>Thoothukudi</option><option>Nagercoil</option>
+          <option>Kanyakumari</option><option>Ramanathapuram</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" id="backStep1" style="flex:1;margin-top:6px">← Back</button>
+      <button class="btn btn-primary" id="btnStep2" style="flex:2">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Route Selection -->
+  <div class="form-card" id="regStep3" style="display:none">
+    <div class="sec-label">Select Your Route</div>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px">Enter your daily commute to find matching buses. We'll use this as your default route.</p>
+    <div class="field">
+      <div class="field-label"><span class="bs-fdot dot-go" style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:4px"></span> From (Start)</div>
+      <div class="field-wrap" style="position:relative">
+        <i class="fas fa-circle-dot field-icon" style="color:var(--green)"></i>
+        <input id="rfrom" class="no-icon" style="padding-left:38px" placeholder="Your starting stop..." type="text" autocomplete="off">
+        <div class="bs-ac" id="rfromAC"></div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label"><span class="bs-fdot dot-stop" style="width:8px;height:8px;border-radius:50%;background:#f87171;display:inline-block;margin-right:4px"></span> To (Destination)</div>
+      <div class="field-wrap" style="position:relative">
+        <i class="fas fa-map-pin field-icon" style="color:var(--red)"></i>
+        <input id="rto" class="no-icon" style="padding-left:38px" placeholder="Your destination stop..." type="text" autocomplete="off">
+        <div class="bs-ac" id="rtoAC"></div>
+      </div>
+    </div>
+    <button class="btn btn-cyan" id="btnFindBuses" style="margin-bottom:12px"><i class="fas fa-search" style="margin-right:6px"></i>Find Matching Buses</button>
+    <div id="regBusResults" style="margin-bottom:14px"></div>
+    <input type="hidden" id="rselBus">
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" id="backStep2" style="flex:1;margin-top:6px">← Back</button>
+      <button class="btn btn-primary" id="btnRegister" style="flex:2">Create Account ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="pg-home" class="page">
+  <div class="greeting">
+    <div class="greeting-tag">Good <span id="tod">morning</span></div>
+    <div class="greeting-name" id="gname">Rider</div>
+    <div class="greeting-sub">Your commute dashboard is ready</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">Routes</div></div>
+    <div class="stat-card"><div class="stat-num" id="sComplaints">0</div><div class="stat-lbl">Reports</div></div>
+    <div class="stat-card"><div class="stat-num" id="sReminders">0</div><div class="stat-lbl">Alerts</div></div>
+  </div>
+  <div id="favBusSection" style="display:none">
+    <div class="section-lbl">Your Default Bus</div>
+    <div class="fav-bus" id="favBusCard">
+      <div class="fav-icon" id="favBusNum">—</div>
+      <div>
+        <div style="font-weight:600;font-size:.9rem" id="favBusRoute">—</div>
+        <div style="font-size:.73rem;color:var(--muted)" id="favBusMeta">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-lbl">Quick Access</div>
+  <div class="quick-grid">
+    <div class="quick-card" id="qSearch"><span class="quick-icon">🔍</span><div class="quick-title">Find Buses</div><div class="quick-sub">Search TN routes</div></div>
+    <div class="quick-card" id="qRoutes"><span class="quick-icon">🗺️</span><div class="quick-title">Routes</div><div class="quick-sub">Live tracking</div></div>
+    <div class="quick-card" id="qComplaints"><span class="quick-icon">📢</span><div class="quick-title">Report</div><div class="quick-sub">Submit feedback</div></div>
+    <div class="quick-card" id="qReminders"><span class="quick-icon">🔔</span><div class="quick-title">Reminders</div><div class="quick-sub">Set bus alerts</div></div>
+    <div class="quick-card" id="qProfile"><span class="quick-icon">👤</span><div class="quick-title">Profile</div><div class="quick-sub">Your settings</div></div>
+  </div>
+</div>
+
+<!-- ═══════════ BUS SEARCH ═══════════ -->
+<div id="pg-search" class="page">
+  <div class="bs-hero">
+    <div class="bs-tag">Tamil Nadu State Transport</div>
+    <div class="bs-h">Where are you <span>travelling?</span></div>
+    <div class="bs-sub">Search buses across all TN districts</div>
+    <div class="bs-card">
+      <div class="bs-field" id="bsFromField">
+        <div class="bs-flabel"><span class="bs-fdot dot-go"></span>FROM</div>
+        <div style="position:relative">
+          <input class="bs-finput" id="bsFrom" placeholder="Origin city or stop..." autocomplete="off" type="text">
+          <span class="bs-fclear" id="bsFromClear" onclick="bsClear('from')"><i class="fas fa-times"></i></span>
+          <div class="bs-ac" id="bsFromAC"></div>
+        </div>
+      </div>
+      <div class="bs-swap" onclick="bsSwap()" title="Swap"><i class="fas fa-exchange-alt"></i></div>
+      <div class="bs-field" id="bsToField">
+        <div class="bs-flabel"><span class="bs-fdot dot-stop"></span>TO</div>
+        <div style="position:relative">
+          <input class="bs-finput" id="bsTo" placeholder="Destination city or stop..." autocomplete="off" type="text">
+          <span class="bs-fclear" id="bsToClear" onclick="bsClear('to')"><i class="fas fa-times"></i></span>
+          <div class="bs-ac" id="bsToAC"></div>
+        </div>
+      </div>
+      <button class="bs-sbtn" onclick="bsSearch()"><i class="fas fa-search"></i>Find Buses</button>
+    </div>
+  </div>
+  <div id="bsResults">
+    <div class="bs-welcome">
+      <div class="bs-welcome-icon">🚌</div>
+      <div class="bs-welcome-title">Find buses across Tamil Nadu</div>
+      <div class="bs-welcome-sub">Enter your origin and destination.<br>All matching buses shown instantly.</div>
+      <div class="bs-qchips">
+        <div class="bs-qlabel">Popular Searches</div>
+        <div id="bsQuickChips"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ROUTES ═══════════ -->
+<div id="pg-routes" class="page">
+  <div class="page-title">Bus <span class="hi">Routes</span></div>
+  <div class="page-sub">Live tracking &amp; schedules</div>
+  <div class="search-bar">
+    <span class="search-icon"><i class="fas fa-search"></i></span>
+    <input id="routeSearch" placeholder="Search routes or stops..." type="text">
+  </div>
+  <div class="tab-row">
+    <div class="tab active-tab" id="tabAll">All Routes</div>
+    <div class="tab" id="tabExpress">Express</div>
+    <div class="tab" id="tabLocal">Local</div>
+  </div>
+  <div id="routeList"></div>
+</div>
+
+<!-- ═══════════ COMPLAINTS ═══════════ -->
+<div id="pg-complaints" class="page">
+  <div class="page-title">Submit <span class="hi">Report</span></div>
+  <div class="page-sub">We take your feedback seriously</div>
+  <div class="field">
+    <div class="field-label">Category</div>
+    <div class="field-wrap">
+      <i class="fas fa-tag field-icon"></i>
+      <select id="ccat">
+        <option value="">Select category</option>
+        <option>Delay / Schedule</option>
+        <option>Driver Behaviour</option>
+        <option>Vehicle Condition</option>
+        <option>Safety Concern</option>
+        <option>Overcrowding</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Bus Number / Route</div>
+    <div class="field-wrap">
+      <i class="fas fa-bus field-icon"></i>
+      <input id="cbus" placeholder="e.g. SETC-101 or Route 5C" type="text">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Subject <span class="req">*</span></div>
+    <div class="field-wrap">
+      <i class="fas fa-pencil-alt field-icon"></i>
+      <input id="csub" placeholder="Brief description" type="text">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Details <span class="req">*</span></div>
+    <textarea id="cdesc" class="no-icon" placeholder="Describe the issue in detail..." style="padding-left:14px"></textarea>
+  </div>
+  <button class="btn btn-primary" id="btnComplaint">Submit Report</button>
+  <hr class="divider">
+  <div class="section-lbl">Recent Reports</div>
+  <div id="complaintList"></div>
+</div>
+
+<!-- ═══════════ REMINDERS ═══════════ -->
+<div id="pg-reminders" class="page">
+  <div class="page-title">Bus <span class="hi">Reminders</span></div>
+  <div class="page-sub">Never miss your bus</div>
+  <div class="field">
+    <div class="field-label">Reminder Text <span class="req">*</span></div>
+    <div class="field-wrap">
+      <i class="fas fa-bell field-icon"></i>
+      <input id="rtext" placeholder="e.g. Take Route 5C at 8:30 AM" type="text">
+    </div>
+  </div>
+  <div class="row-2">
+    <div class="field">
+      <div class="field-label">Time</div>
+      <div class="field-wrap">
+        <i class="fas fa-clock field-icon"></i>
+        <input id="rtime" type="time">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Repeat</div>
+      <div class="field-wrap">
+        <i class="fas fa-redo field-icon"></i>
+        <select id="rrepeat">
+          <option value="">Once</option>
+          <option>Daily</option>
+          <option>Weekdays</option>
+          <option>Weekends</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="btnReminder">Add Reminder</button>
+  <hr class="divider">
+  <div class="section-lbl">Your Reminders</div>
+  <div id="reminderList"></div>
+</div>
+
+<!-- ═══════════ PROFILE ═══════════ -->
+<div id="pg-profile" class="page">
+  <div class="profile-avatar">👤</div>
+  <div style="text-align:center;margin-bottom:22px">
+    <div class="page-title">Your <span class="hi">Profile</span></div>
+    <div style="font-size:.78rem;color:var(--muted)" id="profileSince">Member since today</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Full Name</div>
+    <div class="field-wrap">
+      <i class="fas fa-user field-icon"></i>
+      <input id="pname" placeholder="Your full name" type="text">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Username</div>
+    <div class="field-wrap">
+      <i class="fas fa-at field-icon"></i>
+      <input id="puser" placeholder="Username" type="text">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Mobile</div>
+    <div class="field-wrap">
+      <i class="fas fa-phone field-icon"></i>
+      <input id="pphone" placeholder="+91 99999 99999" type="tel">
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">Preferred Route</div>
+    <div class="field-wrap">
+      <i class="fas fa-bus field-icon"></i>
+      <select id="proute">
+        <option value="">Select favourite route</option>
+        <option>Route 1A — Chennai City</option>
+        <option>Route 5C — AC Express</option>
+        <option>SETC-101 — Chennai–Coimbatore</option>
+        <option>SETC-201 — Chennai–Madurai</option>
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="btnSaveProfile">Save Changes</button>
+  <button class="btn btn-danger" id="btnLogout" style="margin-top:12px">Sign Out</button>
+</div>
+
+<!-- ═══════════ BOTTOM NAV ═══════════ -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="nav-item" id="nav-home"><i class="fas fa-home"></i>Home</div>
+  <div class="nav-item" id="nav-search"><i class="fas fa-search"></i>Search</div>
+  <div class="nav-item" id="nav-routes"><i class="fas fa-map-marked-alt"></i>Routes</div>
+  <div class="nav-item" id="nav-complaints"><i class="fas fa-comment-dots"></i>Report</div>
+  <div class="nav-item" id="nav-reminders"><i class="fas fa-bell"></i>Alerts</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════ STATE ══════ */
+var state = {
+  loggedIn:false, user:'demo', name:'Demo Rider', pass:'1234',
+  phone:'', city:'', age:'', gender:'', route:'',
+  favBus:null, complaints:[], reminders:[],
+  routeFilter:'all', bsSortBy:'fare',
+  regStep:1, regData:{}
+};
+
+/* ══════ TN STOPS ══════ */
+var ALL_STOPS = [
+  'Chennai Central','Chennai CMBT','Broadway','Koyambedu','Thiruvanmiyur','Adyar','Guindy',
+  'Vadapalani','Perambur','Ambattur','Avadi','Poonamallee','Sholinganallur','Velachery',
+  'Mylapore','Triplicane','Royapettah','Anna Nagar','Porur','Tambaram','Chrompet',
+  'Pallavaram','Pammal','Urapakkam','Guduvanchery','Chengalpattu',
+  'Coimbatore','Gandhipuram','RS Puram','Ukkadam','Singanallur','Peelamedu',
+  'Mettupalayam','Ooty','Coonoor','Pollachi','Tiruppur','Avinashi','Erode',
+  'Madurai','Mattuthavani','Dindigul','Virudhunagar','Rajapalayam','Sivakasi',
+  'Rameshwaram','Kodaikanal','Palani','Theni','Periyakulam',
+  'Trichy','Tiruchirappalli','Srirangam','Woraiyur','Thanjavur','Kumbakonam','Karur',
+  'Pudukkottai','Ariyalur','Perambalur',
+  'Salem','Salem New Bus Stand','Fairlands','Omalur','Yercaud','Namakkal',
+  'Rasipuram','Attur','Mettur','Dharmapuri','Krishnagiri','Hosur',
+  'Tirunelveli','Palayamkottai','Nagercoil','Kanyakumari','Thoothukudi',
+  'Marthandam','Kovilpatti','Sankarankovil','Tenkasi','Courtallam','Ambasamudram',
+  'Vellore','Katpadi','Vaniyambadi','Ambur','Tirupattur','Ranipet','Arcot',
+  'Kancheepuram','Sriperumbudur','Arakkonam','Tiruvallur',
+  'Cuddalore','Chidambaram','Villupuram','Pondicherry','Puducherry','Tindivanam',
+  'Nagapattinam','Mayiladuthurai','Sirkazhi','Karaikal',
+  'Ramanathapuram','Paramakudi','Mandapam',
+  'Sivaganga','Karaikudi','Devakottai','Manamadurai',
+  'Tiruvannamalai','Polur','Vandavasi',
+  'Bhavani','Perundurai','Udumalpet','Kangeyam','Dharapuram'
+];
+
+/* ══════ TN ROUTES DB ══════ */
+var TN_ROUTES = [
+  {num:'1A',corp:'MTC',type:'ordinary',allStops:['Chennai Central','Park Town','Triplicane','Royapettah','Mylapore','Adyar','Thiruvanmiyur'],dist:18,freq:'Every 5 min',fare:12,first:'04:30',last:'23:00'},
+  {num:'5C',corp:'MTC',type:'ac',allStops:['Koyambedu','Anna Nagar','Vadapalani','Guindy','Velachery','Sholinganallur'],dist:22,freq:'Every 12 min',fare:35,first:'05:00',last:'22:30'},
+  {num:'11B',corp:'MTC',type:'ordinary',allStops:['Broadway','Perambur','Ambattur','Poonamallee'],dist:16,freq:'Every 8 min',fare:10,first:'04:45',last:'22:45'},
+  {num:'21C',corp:'MTC',type:'ordinary',allStops:['Thiruvanmiyur','Adyar','Guindy','Vadapalani','Porur','Poonamallee'],dist:26,freq:'Every 10 min',fare:15,first:'05:00',last:'22:00'},
+  {num:'70A',corp:'MTC',type:'ordinary',allStops:['Chennai Central','Tambaram','Chrompet','Pallavaram','Pammal','Urapakkam'],dist:30,freq:'Every 20 min',fare:20,first:'05:00',last:'22:00'},
+  {num:'SETC-101',corp:'SETC',type:'ac',allStops:['Chennai CMBT','Vellore','Salem','Erode','Coimbatore'],dist:500,freq:'Every 30 min',fare:380,first:'06:00',last:'23:30'},
+  {num:'SETC-102',corp:'SETC',type:'express',allStops:['Chennai CMBT','Vellore','Salem','Erode','Coimbatore'],dist:500,freq:'Every 45 min',fare:280,first:'05:30',last:'22:00'},
+  {num:'SETC-201',corp:'SETC',type:'express',allStops:['Chennai CMBT','Villupuram','Trichy','Dindigul','Madurai'],dist:461,freq:'Every 45 min',fare:310,first:'05:30',last:'23:00'},
+  {num:'SETC-202',corp:'SETC',type:'ac',allStops:['Chennai CMBT','Villupuram','Trichy','Madurai'],dist:461,freq:'Every 60 min',fare:420,first:'06:00',last:'22:00'},
+  {num:'SETC-301',corp:'SETC',type:'express',allStops:['Chennai CMBT','Villupuram','Madurai','Virudhunagar','Tirunelveli'],dist:620,freq:'Every 60 min',fare:450,first:'06:00',last:'22:00'},
+  {num:'SETC-401',corp:'SETC',type:'express',allStops:['Chennai CMBT','Vellore','Tiruvannamalai','Salem'],dist:340,freq:'Every 60 min',fare:240,first:'06:00',last:'21:00'},
+  {num:'SETC-501',corp:'SETC',type:'ac',allStops:['Chennai CMBT','Pondicherry'],dist:162,freq:'Every 30 min',fare:140,first:'05:00',last:'23:00'},
+  {num:'CBE-10',corp:'TNSTC-CB',type:'ordinary',allStops:['Gandhipuram','Singanallur','Mettupalayam'],dist:38,freq:'Every 20 min',fare:22,first:'05:30',last:'21:00'},
+  {num:'CBE-15',corp:'TNSTC-CB',type:'express',allStops:['Gandhipuram','Mettupalayam','Coonoor','Ooty'],dist:86,freq:'Every 90 min',fare:75,first:'06:00',last:'17:00'},
+  {num:'CBE-20',corp:'TNSTC-CB',type:'ordinary',allStops:['Gandhipuram','Tiruppur','Avinashi'],dist:50,freq:'Every 20 min',fare:30,first:'05:00',last:'22:00'},
+  {num:'CBE-25',corp:'TNSTC-CB',type:'express',allStops:['Coimbatore','Pollachi','Palani','Dindigul'],dist:110,freq:'Every 45 min',fare:80,first:'06:00',last:'20:00'},
+  {num:'CBE-30',corp:'TNSTC-CB',type:'ordinary',allStops:['Coimbatore','Erode','Salem'],dist:160,freq:'Every 30 min',fare:110,first:'05:30',last:'21:30'},
+  {num:'MDU-5',corp:'TNSTC-MDU',type:'express',allStops:['Mattuthavani','Paramakudi','Ramanathapuram','Mandapam','Rameshwaram'],dist:175,freq:'Every 45 min',fare:120,first:'05:30',last:'20:00'},
+  {num:'MDU-12',corp:'TNSTC-MDU',type:'express',allStops:['Mattuthavani','Dindigul','Palani','Kodaikanal'],dist:120,freq:'Every 60 min',fare:85,first:'06:00',last:'18:00'},
+  {num:'MDU-20',corp:'TNSTC-MDU',type:'ordinary',allStops:['Madurai','Dindigul'],dist:65,freq:'Every 25 min',fare:42,first:'05:00',last:'22:00'},
+  {num:'MDU-25',corp:'TNSTC-MDU',type:'express',allStops:['Madurai','Virudhunagar','Sivakasi','Kovilpatti','Thoothukudi'],dist:145,freq:'Every 40 min',fare:100,first:'05:30',last:'21:00'},
+  {num:'MDU-35',corp:'TNSTC-MDU',type:'express',allStops:['Madurai','Theni','Periyakulam'],dist:80,freq:'Every 40 min',fare:56,first:'05:30',last:'21:00'},
+  {num:'TRY-10',corp:'TNSTC-TRY',type:'express',allStops:['Trichy','Woraiyur','Papanasam','Thanjavur'],dist:56,freq:'Every 25 min',fare:38,first:'05:30',last:'21:30'},
+  {num:'TRY-20',corp:'TNSTC-TRY',type:'express',allStops:['Trichy','Karur','Erode','Coimbatore'],dist:210,freq:'Every 45 min',fare:145,first:'05:30',last:'20:30'},
+  {num:'TRY-30',corp:'TNSTC-TRY',type:'express',allStops:['Trichy','Kumbakonam','Mayiladuthurai','Nagapattinam'],dist:130,freq:'Every 50 min',fare:88,first:'05:30',last:'21:00'},
+  {num:'SLM-5',corp:'TNSTC-SLM',type:'mofussil',allStops:['Salem New Bus Stand','Yercaud'],dist:32,freq:'Every 60 min',fare:30,first:'06:30',last:'18:00'},
+  {num:'SLM-10',corp:'TNSTC-SLM',type:'ordinary',allStops:['Salem','Namakkal','Rasipuram'],dist:95,freq:'Every 30 min',fare:55,first:'05:30',last:'21:00'},
+  {num:'SLM-15',corp:'TNSTC-SLM',type:'express',allStops:['Salem','Dharmapuri','Krishnagiri','Hosur'],dist:220,freq:'Every 60 min',fare:160,first:'05:30',last:'22:00'},
+  {num:'SLM-20',corp:'TNSTC-SLM',type:'express',allStops:['Salem','Attur','Mettur','Bhavani','Erode'],dist:105,freq:'Every 40 min',fare:70,first:'06:00',last:'21:00'},
+  {num:'TVL-5',corp:'TNSTC-TVL',type:'express',allStops:['Tirunelveli','Nagercoil','Marthandam','Kanyakumari'],dist:80,freq:'Every 35 min',fare:60,first:'05:30',last:'21:00'},
+  {num:'TVL-10',corp:'TNSTC-TVL',type:'ordinary',allStops:['Tirunelveli','Tenkasi','Courtallam','Ambasamudram'],dist:65,freq:'Every 45 min',fare:44,first:'06:00',last:'20:00'},
+  {num:'TVL-15',corp:'TNSTC-TVL',type:'express',allStops:['Tirunelveli','Sankarankovil','Kovilpatti','Virudhunagar','Madurai'],dist:150,freq:'Every 60 min',fare:105,first:'06:00',last:'20:30'},
+  {num:'VLR-5',corp:'TNSTC-VLR',type:'ordinary',allStops:['Vellore','Vaniyambadi','Ambur','Tirupattur'],dist:75,freq:'Every 40 min',fare:50,first:'05:30',last:'21:00'},
+  {num:'VLR-15',corp:'TNSTC-VLR',type:'ordinary',allStops:['Vellore','Ranipet','Kancheepuram','Chennai Central'],dist:142,freq:'Every 45 min',fare:98,first:'05:30',last:'21:30'},
+  {num:'VPM-1',corp:'TNSTC-VPM',type:'ordinary',allStops:['Villupuram','Tindivanam','Pondicherry'],dist:65,freq:'Every 20 min',fare:42,first:'05:00',last:'22:00'},
+  {num:'ERD-5',corp:'TNSTC-ERD',type:'express',allStops:['Erode','Karur','Trichy'],dist:120,freq:'Every 40 min',fare:84,first:'05:30',last:'21:00'},
+  {num:'ERD-10',corp:'TNSTC-ERD',type:'ordinary',allStops:['Erode','Tiruppur','Coimbatore'],dist:70,freq:'Every 20 min',fare:48,first:'05:00',last:'22:00'},
+  {num:'TJV-1',corp:'TNSTC-TRY',type:'ordinary',allStops:['Thanjavur','Kumbakonam','Mayiladuthurai','Nagapattinam'],dist:90,freq:'Every 25 min',fare:60,first:'05:00',last:'21:30'}
+];
+
+var ROUTES = [
+  {id:1,name:'Route 1A — Central',type:'express',stops:['Chennai Central','Triplicane','Mylapore','Adyar'],duration:'22 min',freq:'Every 5 min',occ:'low',buses:6},
+  {id:2,name:'Route 5C — AC Express',type:'local',stops:['Koyambedu','Vadapalani','Guindy','Velachery'],duration:'35 min',freq:'Every 12 min',occ:'medium',buses:4},
+  {id:3,name:'SETC-101 — CBE Express',type:'express',stops:['Chennai CMBT','Vellore','Salem','Coimbatore'],duration:'8 hrs',freq:'Every 30 min',occ:'low',buses:8},
+  {id:4,name:'SETC-201 — Madurai Express',type:'express',stops:['Chennai CMBT','Trichy','Dindigul','Madurai'],duration:'7 hrs',freq:'Every 45 min',occ:'high',buses:6}
+];
+
+var BS_QUICK=[
+  {from:'Chennai Central',to:'Coimbatore'},{from:'Madurai',to:'Rameshwaram'},
+  {from:'Coimbatore',to:'Ooty'},{from:'Trichy',to:'Thanjavur'},
+  {from:'Chennai CMBT',to:'Pondicherry'},{from:'Salem',to:'Yercaud'}
+];
+
+/* ══════ HELPERS ══════ */
+function el(id){ return document.getElementById(id); }
+var toastTimer;
+function toast(msg){
+  var t=el('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  el('pg-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setNavActive(id){
+  ['home','search','routes','complaints','reminders'].forEach(function(n){
+    el('nav-'+n).classList.toggle('active',n===id);
+  });
+}
+function goto(id){
+  showPage(id);
+  setNavActive(id);
+  if(id==='routes')     renderRoutes();
+  if(id==='complaints') renderComplaints();
+  if(id==='reminders')  renderReminders();
+  if(id==='search')     bsRenderQuick();
+}
+function updateStats(){
+  el('sComplaints').textContent=state.complaints.length;
+  el('sReminders').textContent=state.reminders.length;
+}
+window.togglePw=function(id,btn){
+  var inp=el(id);
+  if(inp.type==='password'){ inp.type='text'; btn.innerHTML='<i class="fas fa-eye-slash"></i>'; }
+  else{ inp.type='password'; btn.innerHTML='<i class="fas fa-eye"></i>'; }
+};
+
+/* ══════ AUTH ══════ */
+function doLogin(){
+  var u=el('luser').value.trim(),p=el('lpass').value;
+  if(!u||!p){ toast('⚠ Fill in both fields'); return; }
+  if(u===state.user&&p===state.pass){ state.loggedIn=true; loadApp(); }
+  else{ toast('✗ Wrong username or password'); el('lpass').value=''; }
+}
+
+function doLogout(){
+  state.loggedIn=false;
+  el('bottomNav').style.display='none';
+  el('navUser').textContent='';
+  showPage('login');
+}
+
+function loadApp(){
+  var h=new Date().getHours();
+  el('tod').textContent=h<12?'morning':h<17?'afternoon':'evening';
+  el('gname').textContent=state.name||state.user||'Rider';
+  el('navUser').textContent='@'+state.user;
+  el('puser').value=state.user;
+  el('pname').value=state.name;
+  el('proute').value=state.route;
+  if(state.phone) el('pphone').value=state.phone;
+  el('bottomNav').style.display='flex';
+  // Show fav bus if set
+  if(state.favBus){
+    el('favBusSection').style.display='block';
+    el('favBusNum').textContent=state.favBus.num;
+    el('favBusRoute').textContent=state.favBus.from+' → '+state.favBus.to;
+    el('favBusMeta').textContent='₹'+state.favBus.fare+' · '+state.favBus.freq+' · First: '+state.favBus.first;
+  }
+  updateStats(); goto('home');
+}
+
+/* ══════ REGISTRATION MULTI-STEP ══════ */
+function setRegStep(n){
+  state.regStep=n;
+  [1,2,3].forEach(function(i){
+    el('regStep'+i).style.display=(i===n)?'block':'none';
+    el('sc'+i).className='step-circle'+(i<n?' done':i===n?' active':'');
+    el('sl'+i).className='step-lbl'+(i<n?' done':i===n?' active':'');
+    if(i<3) el('stl'+i).className='step-line'+(i<n?' done':'');
+  });
+}
+
+// Password strength meter
+el('rpass').addEventListener('input',function(){
+  var v=this.value,s=0;
+  if(v.length>=4) s++;
+  if(v.length>=8) s++;
+  if(/[A-Z]/.test(v)||/[0-9]/.test(v)) s++;
+  if(/[^A-Za-z0-9]/.test(v)) s++;
+  var bars=[el('pb1'),el('pb2'),el('pb3'),el('pb4')];
+  var labels=['','Weak','Fair','Good','Strong'];
+  var cls=['','weak','fair','good','strong'];
+  bars.forEach(function(b,i){ b.className='pw-bar'+(i<s?' '+cls[s]:''); });
+  el('pwLbl').textContent=s?labels[s]:'—';
+});
+
+el('btnStep1').addEventListener('click',function(){
+  var u=el('ruser').value.trim(),p=el('rpass').value,p2=el('rpass2').value;
+  var ok=true;
+  if(!u){ el('ruser-err').classList.add('show'); ok=false; } else el('ruser-err').classList.remove('show');
+  if(p.length<4){ el('rpass-err').classList.add('show'); ok=false; } else el('rpass-err').classList.remove('show');
+  if(p!==p2){ el('rpass2-err').classList.add('show'); ok=false; } else el('rpass2-err').classList.remove('show');
+  if(!ok) return;
+  state.regData.user=u; state.regData.pass=p;
+  setRegStep(2);
+});
+
+el('btnStep2').addEventListener('click',function(){
+  var n=el('rname').value.trim();
+  if(!n){ el('rname-err').classList.add('show'); return; }
+  el('rname-err').classList.remove('show');
+  state.regData.name=n;
+  state.regData.age=el('rage').value;
+  state.regData.gender=el('rgender').value;
+  state.regData.phone=el('rphone').value;
+  state.regData.city=el('rcity').value;
+  setRegStep(3);
+});
+
+el('backStep1').addEventListener('click',function(){ setRegStep(1); });
+el('backStep2').addEventListener('click',function(){ setRegStep(2); });
+
+el('btnFindBuses').addEventListener('click',function(){
+  var from=el('rfrom').value.trim(),to=el('rto').value.trim();
+  if(!from||!to){ toast('⚠ Enter both start and destination'); return; }
+  if(!from||from.length<2){ toast('⚠ Enter at least 2 chars for start'); return; }
+  if(!to||to.length<2){ toast('⚠ Enter at least 2 chars for destination'); return; }
+  var results=bsFindBuses(from,to);
+  // If no exact match, try single-word search
+  if(!results.length){
+    var fromWord=from.split(' ')[0];
+    var toWord=to.split(' ')[0];
+    results=bsFindBuses(fromWord,toWord);
+  }
+  renderRegBuses(results,from,to);
+});
+
+function renderRegBuses(results,from,to){
+  var area=el('regBusResults');
+  el('rselBus').value='';
+  if(!results.length){
+    // Suggest popular routes
+    var suggestions=[
+      {from:'Chennai Central',to:'Coimbatore'},
+      {from:'Chennai CMBT',to:'Madurai'},
+      {from:'Coimbatore',to:'Ooty'},
+      {from:'Salem',to:'Yercaud'},
+      {from:'Trichy',to:'Thanjavur'},
+      {from:'Madurai',to:'Rameshwaram'}
+    ];
+    var sugg=suggestions.map(function(s){
+      return '<span onclick="fillRegRoute(\''+s.from+'\',\''+s.to+'\')" style="display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;margin:3px;cursor:pointer;font-size:.74rem;transition:all .2s" onmouseover="this.style.borderColor=\'var(--accent)\'" onmouseout="this.style.borderColor=\'var(--border)\'">🚌 '+s.from+' → '+s.to+'</span>';
+    }).join('');
+    area.innerHTML='<div class="no-bus"><i class="fas fa-route"></i><div style="margin-bottom:8px">No buses found for "<b>'+from+'</b> → <b>'+to+'</b>"</div><div style="font-size:.72rem;color:var(--muted);margin-bottom:10px">Try major bus stand names. Popular routes:</div>'+sugg+'</div>';
+    return;
+  }
+  var html='<div style="font-size:.73rem;color:var(--muted);margin-bottom:8px;font-family:\'Space Mono\',monospace">'+results.length+' bus'+(results.length>1?'es':'')+' found — tap to select your default:</div>';
+  html+='<div class="bus-options">';
+  results.slice(0,6).forEach(function(res,i){
+    var r=res.route;
+    html+='<div class="bus-opt" data-idx="'+i+'" onclick="selectRegBus(this,\''+r.num+'\',\''+res.fromStop+'\',\''+res.toStop+'\','+res.partialFare+',\''+r.freq+'\',\''+r.first+'\')">'
+      +'<div class="bus-opt-header"><span class="bus-opt-num">'+r.num+'</span><span class="bus-opt-corp">'+r.corp+' · '+r.type.toUpperCase()+'</span></div>'
+      +'<div class="bus-opt-route"><i class="fas fa-circle" style="color:#4ade80;font-size:.4rem"></i> '+res.fromStop+' <i class="fas fa-arrow-right" style="font-size:.5rem;color:var(--muted)"></i> '+res.toStop+'</div>'
+      +'<div class="bus-opt-meta"><span><i class="fas fa-rupee-sign"></i> ₹'+res.partialFare+'</span><span><i class="fas fa-redo"></i> '+r.freq+'</span><span><i class="fas fa-clock"></i> First '+r.first+'</span></div>'
+      +'</div>';
+  });
+  html+='</div>';
+  area.innerHTML=html;
+}
+
+window.selectRegBus=function(el2,num,from,to,fare,freq,first){
+  document.querySelectorAll('.bus-opt').forEach(function(b){ b.classList.remove('selected'); });
+  el2.classList.add('selected');
+  state.regData.favBus={num:num,from:from,to:to,fare:fare,freq:freq,first:first};
+  el('rselBus').value=num;
+};
+
+el('btnRegister').addEventListener('click',function(){
+  var d=state.regData;
+  if(!d.user||!d.pass||!d.name){ toast('⚠ Please complete all steps'); return; }
+  // Apply to state
+  state.user=d.user; state.pass=d.pass; state.name=d.name;
+  state.phone=d.phone||''; state.city=d.city||'';
+  state.age=d.age||''; state.gender=d.gender||'';
+  if(d.favBus) state.favBus=d.favBus;
+  toast('✓ Account created! Welcome, '+d.name.split(' ')[0]+'!');
+  setTimeout(function(){ state.loggedIn=true; loadApp(); },800);
+});
+
+window.fillRegRoute=function(from,to){
+  el('rfrom').value=from;
+  el('rto').value=to;
+  var results=bsFindBuses(from,to);
+  renderRegBuses(results,from,to);
+};
+
+// Reg autocomplete
+function buildRegAC(inpId,acId){
+  var inp=el(inpId),ac=el(acId),hi=-1;
+  function close(){ ac.classList.remove('open'); hi=-1; }
+  function open(items){
+    if(!items.length){ close(); return; }
+    ac.innerHTML=items.map(function(s){
+      return '<div class="bs-ac-item" data-val="'+s+'"><span class="bs-ac-icon"><i class="fas fa-map-marker-alt"></i></span>'+s+'</div>';
+    }).join('');
+    ac.classList.add('open');
+    ac.querySelectorAll('.bs-ac-item').forEach(function(item){
+      item.addEventListener('mousedown',function(e){
+        e.preventDefault();
+        inp.value=item.dataset.val;
+        close();
+      });
+    });
+  }
+  inp.addEventListener('input',function(){
+    var q=this.value.trim().toLowerCase();
+    if(q.length<1){ close(); return; }
+    open(ALL_STOPS.filter(function(s){ return s.toLowerCase().includes(q); }).slice(0,8));
+  });
+  inp.addEventListener('keydown',function(e){
+    var items=ac.querySelectorAll('.bs-ac-item');
+    if(e.key==='ArrowDown'){ hi=Math.min(hi+1,items.length-1); items.forEach(function(it,i){ it.classList.toggle('hi',i===hi); }); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ hi=Math.max(hi-1,0); items.forEach(function(it,i){ it.classList.toggle('hi',i===hi); }); e.preventDefault(); }
+    else if(e.key==='Enter'&&hi>=0){ items[hi].dispatchEvent(new MouseEvent('mousedown')); }
+    else if(e.key==='Escape'){ close(); }
+  });
+  inp.addEventListener('blur',function(){ setTimeout(close,150); });
+}
+buildRegAC('rfrom','rfromAC');
+buildRegAC('rto','rtoAC');
+
+/* ══════ ROUTES PAGE ══════ */
+function occBadge(o){
+  if(o==='low')    return '<span class="badge badge-g">Low Crowd</span>';
+  if(o==='medium') return '<span class="badge badge-o">Moderate</span>';
+  return '<span class="badge badge-r">Busy</span>';
+}
+function renderRoutes(){
+  var q=(el('routeSearch').value||'').toLowerCase();
+  var data=ROUTES.filter(function(r){
+    if(state.routeFilter!=='all'&&r.type!==state.routeFilter) return false;
+    if(q&&!r.name.toLowerCase().includes(q)&&!r.stops.some(function(s){ return s.toLowerCase().includes(q); })) return false;
+    return true;
+  });
+  var list=el('routeList');
+  if(!data.length){ list.innerHTML='<div class="empty-state"><i class="fas fa-bus-alt"></i><p>No routes found</p></div>'; return; }
+  list.innerHTML=data.map(function(r){
+    var stops=r.stops.map(function(s,i){ return (i>0?'<div class="sline"></div>':'')+'<div class="sdot"></div><span>'+s+'</span>'; }).join('');
+    var next=(Math.floor(Math.random()*9)+1)+' min';
+    return '<div class="route-card">'
+      +'<div class="route-header"><div class="route-name">'+r.name+'</div>'+occBadge(r.occ)+'</div>'
+      +'<div class="route-stops">'+stops+'</div>'
+      +'<div class="route-meta"><div class="rmi"><i class="fas fa-clock"></i>'+r.duration+'</div>'
+      +'<div class="rmi"><i class="fas fa-redo"></i>'+r.freq+'</div>'
+      +'<div class="rmi"><i class="fas fa-bus"></i>'+r.buses+' active</div></div>'
+      +'<div class="live-bus"><span><span class="ldot"></span>Next bus in</span><span class="live-time">'+next+'</span></div>'
+      +'</div>';
+  }).join('');
+}
+function setTab(filter){
+  state.routeFilter=filter;
+  ['all','express','local'].forEach(function(f){
+    el('tab'+f.charAt(0).toUpperCase()+f.slice(1)).classList.toggle('active-tab',f===filter);
+  });
+  renderRoutes();
+}
+
+/* ══════ COMPLAINTS ══════ */
+function doAddComplaint(){
+  var cat=el('ccat').value,bus=el('cbus').value.trim(),sub=el('csub').value.trim(),desc=el('cdesc').value.trim();
+  if(!sub||!desc){ toast('⚠ Subject and details required'); return; }
+  state.complaints.unshift({id:Date.now(),cat:cat||'General',bus:bus,sub:sub,desc:desc,time:new Date().toLocaleString()});
+  el('ccat').value=''; el('cbus').value=''; el('csub').value=''; el('cdesc').value='';
+  renderComplaints(); updateStats(); toast('✓ Report submitted');
+}
+function renderComplaints(){
+  var list=el('complaintList');
+  if(!state.complaints.length){ list.innerHTML='<div class="empty-state"><i class="fas fa-inbox"></i><p>No reports yet</p></div>'; return; }
+  list.innerHTML=state.complaints.map(function(c){
+    return '<div class="complaint-item">'
+      +'<div class="c-header"><div class="c-subject">'+c.sub+'</div><span class="badge badge-o">'+c.cat+'</span></div>'
+      +(c.bus?'<div style="font-size:.72rem;color:var(--muted);margin-bottom:5px"><i class="fas fa-bus" style="margin-right:4px;color:var(--accent)"></i>'+c.bus+'</div>':'')
+      +'<div class="c-desc">'+c.desc+'</div>'
+      +'<div class="c-time"><i class="fas fa-clock" style="margin-right:4px"></i>'+c.time+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+/* ══════ REMINDERS ══════ */
+function doAddReminder(){
+  var txt=el('rtext').value.trim(),tim=el('rtime').value,rep=el('rrepeat').value;
+  if(!txt){ toast('⚠ Enter a reminder'); return; }
+  state.reminders.unshift({id:Date.now(),text:txt,time:tim,repeat:rep});
+  el('rtext').value=''; el('rtime').value=''; el('rrepeat').value='';
+  renderReminders(); updateStats(); toast('✓ Reminder added');
+}
+function doDeleteReminder(id){
+  state.reminders=state.reminders.filter(function(r){ return r.id!==id; });
+  renderReminders(); updateStats(); toast('Reminder removed');
+}
+function renderReminders(){
+  var list=el('reminderList');
+  if(!state.reminders.length){ list.innerHTML='<div class="empty-state"><i class="fas fa-bell-slash"></i><p>No reminders yet</p></div>'; return; }
+  list.innerHTML=state.reminders.map(function(r){
+    return '<div class="reminder-item">'
+      +'<div class="r-icon"><i class="fas fa-bell"></i></div>'
+      +'<div style="flex:1"><div class="r-text">'+r.text+'</div>'
+      +(r.time?'<div class="r-time"><i class="fas fa-clock" style="margin-right:4px"></i>'+r.time+(r.repeat?' · '+r.repeat:'')+'</div>':'')
+      +'</div>'
+      +'<button class="r-del" data-rid="'+r.id+'"><i class="fas fa-trash-alt"></i></button>'
+      +'</div>';
+  }).join('');
+}
+
+/* ══════ PROFILE ══════ */
+function doSaveProfile(){
+  var n=el('pname').value.trim(),u=el('puser').value.trim(),rt=el('proute').value,ph=el('pphone').value;
+  if(!u){ toast('⚠ Username cannot be empty'); return; }
+  state.name=n; state.user=u; state.route=rt; state.phone=ph;
+  el('gname').textContent=n||u; el('navUser').textContent='@'+u;
+  toast('✓ Profile saved');
+}
+
+/* ══════ BUS SEARCH ENGINE ══════ */
+function bsNorm(s){ return s.toLowerCase().trim(); }
+function bsMatch(stop,q){
+  var sn=bsNorm(stop), qn=bsNorm(q);
+  // exact contains
+  if(sn.includes(qn)) return true;
+  // check each word in query
+  var words=qn.split(/\s+/).filter(function(w){ return w.length>2; });
+  return words.length>0 && words.some(function(w){ return sn.includes(w); });
+}
+function bsFindBuses(from,to){
+  var results=[];
+  TN_ROUTES.forEach(function(r){
+    var fi=-1,ti=-1;
+    r.allStops.forEach(function(s,i){
+      if(bsMatch(s,from)&&fi===-1) fi=i;
+      if(bsMatch(s,to)&&ti===-1)   ti=i;
+    });
+    if(fi!==-1&&ti!==-1&&fi!==ti){
+      var gap=Math.abs(ti-fi);
+      results.push({
+        route:r,fromStop:r.allStops[fi],toStop:r.allStops[ti],
+        fromIdx:fi,toIdx:ti,stopsBetween:gap-1,
+        partialDist:Math.round(r.dist*gap/(r.allStops.length-1)),
+        partialFare:Math.round(r.fare*gap/(r.allStops.length-1))
+      });
+    }
+  });
+  return results;
+}
+function bsSort(results){
+  return results.slice().sort(function(a,b){
+    if(state.bsSortBy==='fare')  return a.partialFare-b.partialFare;
+    if(state.bsSortBy==='stops') return a.stopsBetween-b.stopsBetween;
+    if(state.bsSortBy==='dist')  return a.partialDist-b.partialDist;
+    if(state.bsSortBy==='first') return a.route.first.localeCompare(b.route.first);
+    return 0;
+  });
+}
+function bsTypeBadge(t){
+  if(t==='ac')       return '<span class="badge badge-g">❄️ AC</span>';
+  if(t==='express')  return '<span class="badge badge-o">⚡ Express</span>';
+  if(t==='mofussil') return '<span class="badge" style="background:rgba(74,222,128,.08);color:var(--muted);border:1px solid var(--border)">🌾 Mofussil</span>';
+  return '<span class="badge badge-g">🚌 Ordinary</span>';
+}
+function bsCorpBadge(c){
+  if(c==='MTC')  return '<span class="badge" style="background:rgba(168,85,247,.1);color:#a855f7;border:1px solid rgba(168,85,247,.2)">MTC</span>';
+  if(c==='SETC') return '<span class="badge badge-o">SETC</span>';
+  return '<span class="badge" style="background:rgba(107,119,153,.1);color:var(--muted);border:1px solid var(--border)">'+c+'</span>';
+}
+function bsBuildCard(res,idx){
+  var r=res.route,stops=r.allStops,fi=res.fromIdx,ti=res.toIdx;
+  var mid=Math.abs(ti-fi)-1;
+  var midTxt=mid>0?mid+' stop'+(mid>1?'s':''):'Direct';
+  var expId='bsexp-'+idx;
+  var stopsHTML=stops.map(function(s,i){
+    var cls='bs-scirc',tag='';
+    if(i===fi){ cls='bs-scirc sf'; tag='<span class="bs-stag tag-from">FROM</span>'; }
+    else if(i===ti){ cls='bs-scirc st'; tag='<span class="bs-stag tag-to">TO</span>'; }
+    return '<div class="bs-srow"><div class="'+cls+'">'+(i+1)+'</div><div><span class="bs-sname">'+s+'</span>'+tag+'</div></div>';
+  }).join('');
+  return '<div class="bs-rcard">'
+    +'<div class="bs-rhead" onclick="bsToggleExp(\''+expId+'\')">'
+    +'<div><div class="bs-rnum">'+r.num+'</div><div class="bs-rname">'+r.allStops[0]+' → '+r.allStops[r.allStops.length-1]+'</div></div>'
+    +'<div class="bs-rbadges">'+bsTypeBadge(r.type)+bsCorpBadge(r.corp)+'</div>'
+    +'</div>'
+    +'<div class="bs-jp">'
+    +'<div class="bs-jp-stop"><div class="bs-jp-dot"></div><div class="bs-jp-name">'+res.fromStop+'</div><div class="bs-jp-type">Board</div></div>'
+    +'<div style="flex:1;position:relative"><div class="bs-jp-line"></div><div style="text-align:center;font-size:.6rem;color:var(--muted);margin-top:-2px">'+midTxt+'</div></div>'
+    +'<div class="bs-jp-stop"><div class="bs-jp-dot end"></div><div class="bs-jp-name">'+res.toStop+'</div><div class="bs-jp-type">Alight</div></div>'
+    +'</div>'
+    +'<div class="bs-rmeta">'
+    +'<div class="bs-rmi"><div class="bs-rmi-val">₹'+res.partialFare+'</div><div class="bs-rmi-lbl">Fare</div></div>'
+    +'<div class="bs-rmi"><div class="bs-rmi-val">'+res.partialDist+' km</div><div class="bs-rmi-lbl">Dist</div></div>'
+    +'<div class="bs-rmi"><div class="bs-rmi-val">'+r.freq+'</div><div class="bs-rmi-lbl">Freq</div></div>'
+    +'<div class="bs-rmi"><div class="bs-rmi-val">'+r.first+'</div><div class="bs-rmi-lbl">First</div></div>'
+    +'</div>'
+    +'<div class="bs-live"><div class="bs-live-l"><span class="bs-ldot"></span>Next bus in<span class="bs-ltime">'+(Math.floor(Math.random()*18)+2)+' min</span></div>'
+    +'<div class="bs-expand" onclick="bsToggleExp(\''+expId+'\')"><i class="fas fa-chevron-down"></i> Stops</div></div>'
+    +'<div class="bs-stops" id="'+expId+'"><div class="bs-slabel"><i class="fas fa-map-signs" style="margin-right:5px"></i>Full Route ('+stops.length+' stops)</div>'+stopsHTML+'</div>'
+    +'</div>';
+}
+window.bsToggleExp=function(id){
+  var e2=document.getElementById(id);
+  if(e2) e2.classList.toggle('open');
+};
+function bsRenderResults(from,to,results){
+  var area=el('bsResults');
+  if(!results.length){
+    area.innerHTML='<div class="bs-empty"><i class="fas fa-route"></i><p>No buses found between <strong>'+from+'</strong> and <strong>'+to+'</strong><br><small>Try nearby stops or major bus stands</small></p></div>';
+    return;
+  }
+  var sorted=bsSort(results);
+  var chips=[{key:'fare',label:'💰 Cheapest'},{key:'stops',label:'📍 Fewest Stops'},{key:'dist',label:'📏 Shortest'},{key:'first',label:'⏰ Earliest'}];
+  var html='<div class="bs-status">'
+    +'<span style="font-size:.77rem"><span style="color:var(--green);font-weight:600">'+from+'</span>'
+    +' <i class="fas fa-arrow-right" style="color:var(--accent);font-size:.68rem;margin:0 5px"></i>'
+    +'<span style="color:var(--red);font-weight:600">'+to+'</span></span>'
+    +'<span class="bs-cnt">'+results.length+' bus'+(results.length>1?'es':'')+'</span></div>'
+    +'<div class="bs-sort-row">'+chips.map(function(c){
+      return '<div class="bs-chip'+(state.bsSortBy===c.key?' active':'')+'" data-sort="'+c.key+'">'+c.label+'</div>';
+    }).join('')+'</div>'+sorted.map(bsBuildCard).join('');
+  area.innerHTML=html;
+  area.querySelectorAll('.bs-chip').forEach(function(c){
+    c.addEventListener('click',function(){ state.bsSortBy=c.dataset.sort; bsRenderResults(from,to,results); });
+  });
+}
+window.bsSearch=function(){
+  var from=el('bsFrom').value.trim(),to=el('bsTo').value.trim();
+  if(!from){ toast('⚠ Enter your origin'); el('bsFrom').focus(); return; }
+  if(!to){   toast('⚠ Enter your destination'); el('bsTo').focus(); return; }
+  if(bsNorm(from)===bsNorm(to)){ toast('⚠ Origin and destination are the same'); return; }
+  bsRenderResults(from,to,bsFindBuses(from,to));
+};
+function bsRenderQuick(){
+  var chips=el('bsQuickChips');
+  if(!chips||chips.innerHTML) return;
+  chips.innerHTML=BS_QUICK.map(function(q){
+    return '<div class="bs-qchip" data-from="'+q.from+'" data-to="'+q.to+'"><i class="fas fa-bus" style="color:var(--accent);font-size:.7rem"></i>'+q.from+' → '+q.to+'</div>';
+  }).join('');
+  chips.querySelectorAll('.bs-qchip').forEach(function(c){
+    c.addEventListener('click',function(){
+      el('bsFrom').value=c.dataset.from; el('bsTo').value=c.dataset.to;
+      el('bsFromClear').classList.add('show'); el('bsToClear').classList.add('show');
+      bsSearch();
+    });
+  });
+}
+window.bsClear=function(which){
+  if(which==='from'){ el('bsFrom').value=''; el('bsFromClear').classList.remove('show'); }
+  else{ el('bsTo').value=''; el('bsToClear').classList.remove('show'); }
+};
+window.bsSwap=function(){
+  var fv=el('bsFrom').value,tv=el('bsTo').value;
+  el('bsFrom').value=tv; el('bsTo').value=fv;
+  el('bsFromClear').classList.toggle('show',tv.length>0);
+  el('bsToClear').classList.toggle('show',fv.length>0);
+  toast('↔ Swapped');
+};
+function bsBuildAC(inputId,acId,onSelect){
+  var inp=el(inputId),ac=el(acId),hi=-1;
+  function close(){ ac.classList.remove('open'); hi=-1; }
+  function open(items){
+    if(!items.length){ close(); return; }
+    ac.innerHTML=items.map(function(s){
+      return '<div class="bs-ac-item" data-val="'+s+'"><span class="bs-ac-icon"><i class="fas fa-map-marker-alt"></i></span>'+s+'</div>';
+    }).join('');
+    ac.classList.add('open');
+    ac.querySelectorAll('.bs-ac-item').forEach(function(item){
+      item.addEventListener('mousedown',function(e){ e.preventDefault(); onSelect(item.dataset.val); close(); });
+    });
+  }
+  inp.addEventListener('input',function(){
+    var q=this.value.trim().toLowerCase();
+    var cid=inputId==='bsFrom'?'bsFromClear':'bsToClear';
+    el(cid).classList.toggle('show',q.length>0);
+    if(q.length<1){ close(); return; }
+    open(ALL_STOPS.filter(function(s){ return s.toLowerCase().includes(q); }).slice(0,8));
+  });
+  inp.addEventListener('keydown',function(e){
+    var items=ac.querySelectorAll('.bs-ac-item');
+    if(e.key==='ArrowDown'){ hi=Math.min(hi+1,items.length-1); items.forEach(function(it,i){ it.classList.toggle('hi',i===hi); }); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ hi=Math.max(hi-1,0); items.forEach(function(it,i){ it.classList.toggle('hi',i===hi); }); e.preventDefault(); }
+    else if(e.key==='Enter'&&hi>=0){ items[hi].dispatchEvent(new MouseEvent('mousedown')); }
+    else if(e.key==='Escape'){ close(); }
+  });
+  inp.addEventListener('blur',function(){ setTimeout(close,150); });
+}
+
+/* ══════ WIRE UP ══════ */
+document.addEventListener('DOMContentLoaded',function(){
+  el('btnLogin').addEventListener('click',doLogin);
+  el('toRegister').addEventListener('click',function(){ setRegStep(1); showPage('register'); });
+  el('toLogin').addEventListener('click',function(){ showPage('login'); });
+  el('btnLogout').addEventListener('click',doLogout);
+  el('btnSaveProfile').addEventListener('click',doSaveProfile);
+  el('btnComplaint').addEventListener('click',doAddComplaint);
+  el('btnReminder').addEventListener('click',doAddReminder);
+
+  el('nav-home').addEventListener('click',       function(){ goto('home'); });
+  el('nav-search').addEventListener('click',     function(){ goto('search'); });
+  el('nav-routes').addEventListener('click',     function(){ goto('routes'); });
+  el('nav-complaints').addEventListener('click', function(){ goto('complaints'); });
+  el('nav-reminders').addEventListener('click',  function(){ goto('reminders'); });
+
+  el('qSearch').addEventListener('click',     function(){ goto('search'); });
+  el('qRoutes').addEventListener('click',     function(){ goto('routes'); });
+  el('qComplaints').addEventListener('click', function(){ goto('complaints'); });
+  el('qReminders').addEventListener('click',  function(){ goto('reminders'); });
+  el('qProfile').addEventListener('click',    function(){ goto('profile'); });
+
+  el('tabAll').addEventListener('click',     function(){ setTab('all'); });
+  el('tabExpress').addEventListener('click', function(){ setTab('express'); });
+  el('tabLocal').addEventListener('click',   function(){ setTab('local'); });
+  el('routeSearch').addEventListener('input', renderRoutes);
+
+  el('reminderList').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-rid]');
+    if(btn) doDeleteReminder(Number(btn.dataset.rid));
+  });
+
+  bsBuildAC('bsFrom','bsFromAC',function(val){ el('bsFrom').value=val; el('bsFromClear').classList.add('show'); });
+  bsBuildAC('bsTo','bsToAC',function(val){ el('bsTo').value=val; el('bsToClear').classList.add('show'); });
+
+  document.addEventListener('keypress',function(e){
+    if(e.key!=='Enter') return;
+    var active=document.querySelector('.page.active');
+    if(!active) return;
+    if(active.id==='pg-login') doLogin();
+    if(active.id==='pg-search') bsSearch();
+  });
+
+  toast('💡 Login: demo / 1234');
+});
+
+})();
+</script>
+</body>
+</html>

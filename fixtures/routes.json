@@ -1,0 +1,62 @@
+[
+  {
+    "model": "api.route",
+    "pk": 1,
+    "fields": {
+      "name": "Route 1 — Central Express",
+      "route_type": "express",
+      "stops": ["City Hall", "Market St", "Park Ave", "Central Stn"],
+      "duration": "22 min",
+      "frequency": "Every 8 min",
+      "occupancy": "low",
+      "active_buses": 3,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "api.route",
+    "pk": 2,
+    "fields": {
+      "name": "Route 2 — City Loop",
+      "route_type": "local",
+      "stops": ["North Gate", "Old Town", "CBD", "South Bay"],
+      "duration": "38 min",
+      "frequency": "Every 12 min",
+      "occupancy": "medium",
+      "active_buses": 2,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "api.route",
+    "pk": 3,
+    "fields": {
+      "name": "Route 3 — North Line",
+      "route_type": "express",
+      "stops": ["Northside", "University", "Tech Park", "Terminus"],
+      "duration": "27 min",
+      "frequency": "Every 10 min",
+      "occupancy": "high",
+      "active_buses": 4,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "api.route",
+    "pk": 4,
+    "fields": {
+      "name": "Route 4 — East Connect",
+      "route_type": "local",
+      "stops": ["East End", "Lakeview", "Commerce Rd", "Main St"],
+      "duration": "44 min",
+      "frequency": "Every 15 min",
+      "occupancy": "low",
+      "active_buses": 2,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]

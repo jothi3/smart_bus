@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TN SmartBus — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#07101f;--surface:#0f1e30;--surface2:#162840;--border:#1d3352;
+  --accent:#f97316;--cyan:#06b6d4;--green:#22c55e;--red:#ef4444;
+  --text:#eef2ff;--muted:#5a7a9a;--sub:#8fa8c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── ANIMATED BG ── */
+.bg-glow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.bg-glow::before{content:'';position:absolute;top:-120px;right:-80px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.09),transparent 70%);animation:float1 8s ease-in-out infinite}
+.bg-glow::after{content:'';position:absolute;bottom:-100px;left:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.07),transparent 70%);animation:float2 10s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(30px) scale(1.08)}}
+@keyframes float2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-25px) scale(1.05)}}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(7,16,31,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'Space Mono',monospace;font-size:1rem;color:var(--accent);display:flex;align-items:center;gap:9px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.login-link{font-size:.75rem;font-family:'Space Mono',monospace;color:var(--cyan);background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.25);padding:5px 13px;border-radius:20px;cursor:pointer;text-decoration:none;transition:all .2s}
+.login-link:hover{background:rgba(6,182,212,.2)}
+
+/* ── MAIN WRAP ── */
+.page-wrap{position:relative;z-index:1;padding:28px 18px 60px;max-width:480px;margin:0 auto}
+
+/* ── HEADER ── */
+.page-header{margin-bottom:24px}
+.page-tag{font-size:.68rem;font-family:'Space Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.page-tag::before{content:'';display:inline-block;width:18px;height:2px;background:var(--accent);border-radius:2px}
+.page-h{font-size:1.7rem;font-weight:700;line-height:1.15;margin-bottom:4px}
+.page-h span{color:var(--accent)}
+.page-sub{font-size:.82rem;color:var(--muted)}
+
+/* ── STEP INDICATOR ── */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.step-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;color:var(--muted);transition:all .35s;background:var(--surface)}
+.step-circle.active{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.1);box-shadow:0 0 0 4px rgba(249,115,22,.08)}
+.step-circle.done{border-color:var(--green);color:var(--green);background:rgba(34,197,94,.1)}
+.step-lbl{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.step-lbl.active{color:var(--accent)}
+.step-lbl.done{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 4px;margin-bottom:18px;transition:background .35s}
+.step-line.done{background:var(--green)}
+
+/* ── FORM CARD ── */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 20px;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION LABEL ── */
+.sec-label{font-size:.68rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 12px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-label:first-child{margin-top:0}
+
+/* ── FIELD ── */
+.field{margin-bottom:14px}
+.field-label{font-size:.72rem;font-family:'Space Mono',monospace;color:var(--sub);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.field-label .req{color:var(--accent)}
+.field-wrap{position:relative}
+.field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.82rem;pointer-events:none}
+.field-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px 14px 12px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.93rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.field-input.no-icon{padding-left:14px}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.field-input::placeholder{color:var(--muted)}
+.field-input.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.08)}
+.field-input.ok{border-color:var(--green)}
+.field-check{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:.82rem;pointer-events:none;opacity:0;transition:opacity .2s}
+.field-check.show{opacity:1}
+.field-error{font-size:.7rem;color:var(--red);margin-top:5px;display:none;align-items:center;gap:5px}
+.field-error.show{display:flex}
+
+/* ── PASSWORD STRENGTH ── */
+.pw-strength{margin-top:8px}
+.pw-bars{display:flex;gap:4px;margin-bottom:5px}
+.pw-bar{flex:1;height:3px;border-radius:3px;background:var(--border);transition:background .3s}
+.pw-bar.weak{background:var(--red)}
+.pw-bar.fair{background:#f59e0b}
+.pw-bar.good{background:var(--cyan)}
+.pw-bar.strong{background:var(--green)}
+.pw-label{font-size:.68rem;color:var(--muted);font-family:'Space Mono',monospace}
+
+/* ── TOGGLE PASSWORD ── */
+.toggle-pw{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:.82rem;background:none;border:none;padding:2px}
+.toggle-pw:hover{color:var(--accent)}
+
+/* ── ROW (two cols) ── */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── SELECT ── */
+select.field-input{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a7a9a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select.field-input option{background:var(--surface2)}
+
+/* ── CHECKBOX ── */
+.check-wrap{display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:border-color .2s;margin-bottom:12px}
+.check-wrap:hover{border-color:rgba(249,115,22,.3)}
+.check-wrap input[type=checkbox]{display:none}
+.check-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.check-wrap input[type=checkbox]:checked + .check-box{background:var(--accent);border-color:var(--accent)}
+.check-wrap input[type=checkbox]:checked + .check-box::after{content:'✓';color:white;font-size:.7rem;font-weight:700}
+.check-text{font-size:.82rem;color:var(--sub);line-height:1.5}
+.check-text a{color:var(--cyan);text-decoration:none}
+.check-text a:hover{text-decoration:underline}
+
+/* ── PHONE FIELD ── */
+.phone-wrap{display:flex;gap:8px}
+.phone-code{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:.82rem;white-space:nowrap;display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* ── OTP HINT ── */
+.otp-hint{background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.18);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--cyan);margin-bottom:14px}
+
+/* ── SUBMIT BTN ── */
+.submit-btn{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--accent),#ea580c);color:white;font-family:'Space Mono',monospace;font-size:.88rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:all .2s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:9px}
+.submit-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px rgba(249,115,22,.35)}
+.submit-btn:active:not(:disabled){transform:translateY(0)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ── DIVIDER ── */
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:.72rem;font-family:'Space Mono',monospace;color:var(--muted)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── SOCIAL BTN ── */
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.social-btn{padding:11px 14px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);color:var(--sub);font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.social-btn:hover{border-color:rgba(249,115,22,.3);color:var(--text)}
+.social-btn i{font-size:1rem}
+
+/* ── FOOTER TXT ── */
+.form-footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:18px}
+.form-footer a{color:var(--cyan);text-decoration:none;font-weight:600}
+.form-footer a:hover{text-decoration:underline}
+
+/* ── BENEFITS ── */
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.benefit{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;align-items:flex-start;gap:10px}
+.benefit-icon{width:30px;height:30px;border-radius:8px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.benefit-txt{font-size:.76rem;color:var(--sub);line-height:1.45}
+.benefit-txt strong{color:var(--text);display:block;font-size:.8rem;margin-bottom:1px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:10px 20px;border-radius:30px;font-size:.8rem;font-family:'Space Mono',monospace;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── SUCCESS SCREEN ── */
+.success-screen{display:none;text-align:center;padding:30px 10px 10px;animation:slideUp .35s ease}
+.success-icon{width:72px;height:72px;border-radius:50%;background:rgba(34,197,94,.1);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:1.8rem;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-h{font-size:1.3rem;font-weight:700;margin-bottom:6px}
+.success-h span{color:var(--green)}
+.success-sub{font-size:.85rem;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.success-email{font-family:'Space Mono',monospace;color:var(--cyan);font-size:.82rem;background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.2);padding:8px 16px;border-radius:10px;display:inline-block;margin-bottom:20px}
+.go-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--accent),#ea580c);color:white;font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:all .2s;text-decoration:none}
+.go-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(249,115,22,.35)}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand"><span class="brand-dot"></span>TN SMARTBUS</div>
+  <a href="#" class="login-link"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Sign In</a>
+</div>
+
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="page-tag">New Account</div>
+    <div class="page-h">Create your<br><span>SmartBus</span> account</div>
+    <div class="page-sub">Book tickets, track buses & get alerts across Tamil Nadu</div>
+  </div>
+
+  <!-- BENEFITS -->
+  <div class="benefits">
+    <div class="benefit"><div class="benefit-icon">🎟️</div><div class="benefit-txt"><strong>E-Tickets</strong>Skip the queue, book online</div></div>
+    <div class="benefit"><div class="benefit-icon">📍</div><div class="benefit-txt"><strong>Live Tracking</strong>Real-time bus location</div></div>
+    <div class="benefit"><div class="benefit-icon">🔔</div><div class="benefit-txt"><strong>Smart Alerts</strong>Delay & departure alerts</div></div>
+    <div class="benefit"><div class="benefit-icon">💳</div><div class="benefit-txt"><strong>Pass Wallet</strong>Digital monthly passes</div></div>
+  </div>
+
+  <!-- STEP INDICATOR -->
+  <div class="steps">
+    <div class="step">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-lbl active" id="sl1">Account</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-lbl" id="sl2">Profile</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-lbl" id="sl3">Verify</div>
+    </div>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="form-card" id="formCard">
+
+    <!-- SUCCESS SCREEN (hidden by default) -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <div class="success-h">Welcome to <span>SmartBus!</span></div>
+      <div class="success-sub">Your account has been created.<br>Check your inbox to verify your email.</div>
+      <div class="success-email" id="successEmail">user@example.com</div>
+      <br>
+      <a href="#" class="go-btn"><i class="fas fa-bus"></i> Start Searching Buses</a>
+    </div>
+
+    <!-- STEP 1 — ACCOUNT DETAILS -->
+    <div id="step1">
+      <div class="sec-label">Account Details</div>
+
+      <!-- Social login shortcuts -->
+      <div class="social-btns">
+        <button class="social-btn" onclick="toast('Google login coming soon')"><i class="fab fa-google" style="color:#ea4335"></i> Google</button>
+        <button class="social-btn" onclick="toast('Phone OTP coming soon')"><i class="fas fa-mobile-alt" style="color:var(--green)"></i> Phone OTP</button>
+      </div>
+      <div class="divider">or register with email</div>
+
+      <!-- Full Name -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-user" style="color:var(--accent);font-size:.65rem"></i> Full Name <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-user"></i>
+          <input class="field-input" id="fullName" placeholder="Karthik Rajan" type="text" autocomplete="name">
+          <i class="field-check fas fa-check-circle" id="chkName" style="color:var(--green)"></i>
+        </div>
+        <div class="field-error" id="errName"><i class="fas fa-exclamation-circle"></i> <span>Enter your full name</span></div>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-envelope" style="color:var(--accent);font-size:.65rem"></i> Email Address <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-envelope"></i>
+          <input class="field-input" id="email" placeholder="karthik@email.com" type="email" autocomplete="email">
+          <i class="field-check fas fa-check-circle" id="chkEmail" style="color:var(--green)"></i>
+        </div>
+        <div class="field-error" id="errEmail"><i class="fas fa-exclamation-circle"></i> <span>Enter a valid email</span></div>
+      </div>
+
+      <!-- Phone -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-phone" style="color:var(--accent);font-size:.65rem"></i> Mobile Number <span class="req">*</span></div>
+        <div class="phone-wrap">
+          <div class="phone-code"><span>🇮🇳</span> +91</div>
+          <div class="field-wrap" style="flex:1">
+            <i class="field-icon fas fa-mobile-alt"></i>
+            <input class="field-input" id="phone" placeholder="98765 43210" type="tel" maxlength="10" autocomplete="tel">
+            <i class="field-check fas fa-check-circle" id="chkPhone" style="color:var(--green)"></i>
+          </div>
+        </div>
+        <div class="field-error" id="errPhone"><i class="fas fa-exclamation-circle"></i> <span>Enter a valid 10-digit mobile number</span></div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-lock" style="color:var(--accent);font-size:.65rem"></i> Password <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-lock"></i>
+          <input class="field-input" id="password" placeholder="Min. 8 characters" type="password" autocomplete="new-password" oninput="checkPwStrength(this.value)">
+          <button class="toggle-pw" onclick="togglePw('password','eyePw')" type="button"><i class="fas fa-eye" id="eyePw"></i></button>
+        </div>
+        <div class="pw-strength" id="pwStrength" style="display:none">
+          <div class="pw-bars">
+            <div class="pw-bar" id="pb1"></div>
+            <div class="pw-bar" id="pb2"></div>
+            <div class="pw-bar" id="pb3"></div>
+            <div class="pw-bar" id="pb4"></div>
+          </div>
+          <div class="pw-label" id="pwLabel">—</div>
+        </div>
+        <div class="field-error" id="errPw"><i class="fas fa-exclamation-circle"></i> <span>Password must be at least 8 characters</span></div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-lock" style="color:var(--accent);font-size:.65rem"></i> Confirm Password <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-lock"></i>
+          <input class="field-input" id="confirmPw" placeholder="Re-enter password" type="password" autocomplete="new-password">
+          <button class="toggle-pw" onclick="togglePw('confirmPw','eyeCpw')" type="button"><i class="fas fa-eye" id="eyeCpw"></i></button>
+        </div>
+        <div class="field-error" id="errCpw"><i class="fas fa-exclamation-circle"></i> <span>Passwords do not match</span></div>
+      </div>
+
+      <button class="submit-btn" onclick="goStep2()"><i class="fas fa-arrow-right"></i> Continue to Profile</button>
+    </div>
+
+    <!-- STEP 2 — PROFILE -->
+    <div id="step2" style="display:none">
+      <div class="sec-label">Personal Profile</div>
+
+      <div class="row-2">
+        <!-- Gender -->
+        <div class="field">
+          <div class="field-label">Gender</div>
+          <div class="field-wrap">
+            <i class="field-icon fas fa-venus-mars"></i>
+            <select class="field-input" id="gender">
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <!-- DOB -->
+        <div class="field">
+          <div class="field-label">Date of Birth</div>
+          <div class="field-wrap">
+            <i class="field-icon fas fa-calendar"></i>
+            <input class="field-input" id="dob" type="date" style="padding-left:38px;color-scheme:dark">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-label">Home District</div>
+
+      <!-- District -->
+      <div class="field">
+        <div class="field-label">District <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-map-marker-alt"></i>
+          <select class="field-input" id="district">
+            <option value="">Select your district</option>
+            <option>Ariyalur</option><option>Chengalpattu</option><option>Chennai</option>
+            <option>Coimbatore</option><option>Cuddalore</option><option>Dharmapuri</option>
+            <option>Dindigul</option><option>Erode</option><option>Kallakurichi</option>
+            <option>Kancheepuram</option><option>Karur</option><option>Krishnagiri</option>
+            <option>Madurai</option><option>Mayiladuthurai</option><option>Nagapattinam</option>
+            <option>Namakkal</option><option>Nilgiris</option><option>Perambalur</option>
+            <option>Pudukkottai</option><option>Ramanathapuram</option><option>Ranipet</option>
+            <option>Salem</option><option>Sivaganga</option><option>Tenkasi</option>
+            <option>Thanjavur</option><option>Theni</option><option>Thoothukudi</option>
+            <option>Tiruchirappalli</option><option>Tirunelveli</option><option>Tirupathur</option>
+            <option>Tiruppur</option><option>Tiruvallur</option><option>Tiruvannamalai</option>
+            <option>Tiruvarur</option><option>Vellore</option><option>Villupuram</option>
+            <option>Virudhunagar</option>
+          </select>
+        </div>
+        <div class="field-error" id="errDistrict"><i class="fas fa-exclamation-circle"></i> <span>Please select your district</span></div>
+      </div>
+
+      <!-- Home Stop -->
+      <div class="field">
+        <div class="field-label">Nearest Bus Stop / City</div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-bus"></i>
+          <input class="field-input" id="homeStop" placeholder="e.g. Salem New Bus Stand" type="text">
+        </div>
+      </div>
+
+      <div class="sec-label">Pass Type</div>
+
+      <!-- Pass category -->
+      <div class="field">
+        <div class="field-label">Commuter Category</div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-id-card"></i>
+          <select class="field-input" id="category">
+            <option value="general">General Passenger</option>
+            <option value="student">Student</option>
+            <option value="senior">Senior Citizen (60+)</option>
+            <option value="differently_abled">Differently Abled</option>
+            <option value="government">Government Employee</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="submit-btn" style="flex:.45;background:var(--surface2);color:var(--sub);box-shadow:none" onclick="goStep1()"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="submit-btn" style="flex:1" onclick="goStep3()"><i class="fas fa-arrow-right"></i> Verify &amp; Register</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 — VERIFY -->
+    <div id="step3" style="display:none">
+      <div class="sec-label">Verification</div>
+
+      <div class="otp-hint">
+        <i class="fas fa-info-circle" style="flex-shrink:0"></i>
+        <span>An OTP has been sent to your mobile and email. Enter it below to activate your account.</span>
+      </div>
+
+      <!-- OTP -->
+      <div class="field">
+        <div class="field-label"><i class="fas fa-shield-alt" style="color:var(--accent);font-size:.65rem"></i> One-Time Password (OTP) <span class="req">*</span></div>
+        <div class="field-wrap">
+          <i class="field-icon fas fa-key"></i>
+          <input class="field-input" id="otp" placeholder="Enter 6-digit OTP" type="text" maxlength="6" inputmode="numeric" pattern="\d{6}">
+          <i class="field-check fas fa-check-circle" id="chkOtp" style="color:var(--green)"></i>
+        </div>
+        <div class="field-error" id="errOtp"><i class="fas fa-exclamation-circle"></i> <span>Enter the 6-digit OTP</span></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span style="font-size:.76rem;color:var(--muted)">Didn't get it?</span>
+        <span style="font-size:.76rem;color:var(--cyan);cursor:pointer;font-family:'Space Mono',monospace" onclick="resendOtp()" id="resendBtn">Resend OTP</span>
+      </div>
+
+      <div class="sec-label">Review Details</div>
+
+      <!-- Summary -->
+      <div id="summaryBox" style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;font-size:.82rem;line-height:2">
+      </div>
+
+      <!-- Terms -->
+      <label class="check-wrap">
+        <input type="checkbox" id="termsChk">
+        <div class="check-box"></div>
+        <div class="check-text">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of TN SmartBus. I consent to receive SMS/email alerts.</div>
+      </label>
+
+      <label class="check-wrap">
+        <input type="checkbox" id="ageChk">
+        <div class="check-box"></div>
+        <div class="check-text">I confirm I am 13 years of age or older.</div>
+      </label>
+
+      <div class="field-error" id="errTerms" style="margin-bottom:10px"><i class="fas fa-exclamation-circle"></i> <span>Please accept the terms to proceed</span></div>
+
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="submit-btn" style="flex:.45;background:var(--surface2);color:var(--sub);box-shadow:none" onclick="goStep2Back()"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="submit-btn" style="flex:1" id="registerBtn" onclick="register()"><i class="fas fa-user-check"></i> Create Account</button>
+      </div>
+    </div>
+
+  </div><!-- /form-card -->
+
+  <div class="form-footer">Already have an account? <a href="#">Sign In →</a></div>
+
+</div><!-- /page-wrap -->
+
+<script>
+(function(){
+'use strict';
+
+/* ── TOAST ── */
+var tt;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt);
+  tt=setTimeout(function(){ t.classList.remove('show'); },2800);
+}
+window.toast=toast;
+
+/* ── TOGGLE PASSWORD VISIBILITY ── */
+window.togglePw=function(inputId, iconId){
+  var inp=document.getElementById(inputId);
+  var ico=document.getElementById(iconId);
+  if(inp.type==='password'){ inp.type='text'; ico.classList.replace('fa-eye','fa-eye-slash'); }
+  else { inp.type='password'; ico.classList.replace('fa-eye-slash','fa-eye'); }
+};
+
+/* ── PASSWORD STRENGTH ── */
+window.checkPwStrength=function(pw){
+  var wrap=document.getElementById('pwStrength');
+  var lbl=document.getElementById('pwLabel');
+  var bars=[document.getElementById('pb1'),document.getElementById('pb2'),document.getElementById('pb3'),document.getElementById('pb4')];
+  if(!pw){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  var score=0;
+  if(pw.length>=8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  var cls=['','weak','fair','good','strong'];
+  var labels=['','Weak','Fair','Good','Strong ✓'];
+  var labelColors=['','var(--red)','#f59e0b','var(--cyan)','var(--green)'];
+  bars.forEach(function(b,i){ b.className='pw-bar'; if(i<score) b.classList.add(cls[score]); });
+  lbl.textContent=labels[score]; lbl.style.color=labelColors[score];
+};
+
+/* ── VALIDATE HELPERS ── */
+function showErr(id, errId){ document.getElementById(id).classList.add('err'); document.getElementById(errId).classList.add('show'); }
+function clearErr(id, errId){ document.getElementById(id).classList.remove('err'); document.getElementById(errId).classList.remove('show'); }
+function showOk(id, chkId){ document.getElementById(id).classList.add('ok'); document.getElementById(chkId).classList.add('show'); }
+
+/* ── REAL-TIME VALIDATION ── */
+document.addEventListener('DOMContentLoaded', function(){
+  // Name
+  document.getElementById('fullName').addEventListener('blur',function(){
+    if(this.value.trim().length<2){ showErr('fullName','errName'); }
+    else{ clearErr('fullName','errName'); showOk('fullName','chkName'); }
+  });
+  // Email
+  document.getElementById('email').addEventListener('blur',function(){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)){ showErr('email','errEmail'); }
+    else{ clearErr('email','errEmail'); showOk('email','chkEmail'); }
+  });
+  // Phone
+  document.getElementById('phone').addEventListener('blur',function(){
+    if(!/^\d{10}$/.test(this.value.replace(/\s/g,''))){ showErr('phone','errPhone'); }
+    else{ clearErr('phone','errPhone'); showOk('phone','chkPhone'); }
+  });
+  // OTP
+  document.getElementById('otp').addEventListener('input',function(){
+    var val=this.value.replace(/\D/g,'');
+    this.value=val;
+    if(val.length===6){ clearErr('otp','errOtp'); showOk('otp','chkOtp'); }
+  });
+});
+
+/* ── STEP HELPERS ── */
+function setStep(n){
+  for(var i=1;i<=3;i++){
+    var sc=document.getElementById('sc'+i);
+    var sl=document.getElementById('sl'+i);
+    sc.className='step-circle '+(i<n?'done':i===n?'active':'');
+    sl.className='step-lbl '+(i<n?'done':i===n?'active':'');
+  }
+  for(var j=1;j<=2;j++){
+    document.getElementById('line'+j).className='step-line '+(j<n?'done':'');
+  }
+  for(var k=1;k<=3;k++){
+    document.getElementById('step'+k).style.display=k===n?'block':'none';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── STEP 1 → 2 ── */
+window.goStep2=function(){
+  var name=document.getElementById('fullName').value.trim();
+  var email=document.getElementById('email').value.trim();
+  var phone=document.getElementById('phone').value.replace(/\s/g,'');
+  var pw=document.getElementById('password').value;
+  var cpw=document.getElementById('confirmPw').value;
+  var ok=true;
+
+  if(name.length<2){ showErr('fullName','errName'); ok=false; } else clearErr('fullName','errName');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('email','errEmail'); ok=false; } else clearErr('email','errEmail');
+  if(!/^\d{10}$/.test(phone)){ showErr('phone','errPhone'); ok=false; } else clearErr('phone','errPhone');
+  if(pw.length<8){ showErr('password','errPw'); ok=false; } else clearErr('password','errPw');
+  if(cpw!==pw){ showErr('confirmPw','errCpw'); ok=false; } else clearErr('confirmPw','errCpw');
+
+  if(!ok){ toast('⚠ Fix the errors above'); return; }
+  setStep(2);
+};
+
+window.goStep1=function(){ setStep(1); };
+window.goStep2Back=function(){ setStep(2); };
+
+/* ── STEP 2 → 3 ── */
+window.goStep3=function(){
+  var district=document.getElementById('district').value;
+  if(!district){ showErr('district','errDistrict'); toast('⚠ Select your district'); return; }
+  clearErr('district','errDistrict');
+
+  // Populate summary
+  var name=document.getElementById('fullName').value.trim();
+  var email=document.getElementById('email').value.trim();
+  var phone=document.getElementById('phone').value;
+  var cat=document.getElementById('category');
+  var catLabel=cat.options[cat.selectedIndex].text;
+  document.getElementById('summaryBox').innerHTML=
+    '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:7px">'
+    +'<span style="color:var(--muted)">Name</span><span style="font-weight:600">'+name+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:7px">'
+    +'<span style="color:var(--muted)">Email</span><span style="color:var(--cyan)">'+email+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:7px">'
+    +'<span style="color:var(--muted)">Mobile</span><span>+91 '+phone+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:7px">'
+    +'<span style="color:var(--muted)">District</span><span>'+district+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between">'
+    +'<span style="color:var(--muted)">Category</span><span style="color:var(--accent)">'+catLabel+'</span></div>';
+
+  document.getElementById('successEmail').textContent=email;
+  setStep(3);
+  toast('📱 OTP sent to +91 '+phone);
+};
+
+/* ── RESEND OTP ── */
+var resendCd=0;
+window.resendOtp=function(){
+  var btn=document.getElementById('resendBtn');
+  if(resendCd>0) return;
+  toast('📱 OTP resent!');
+  resendCd=30;
+  btn.style.color='var(--muted)';
+  var iv=setInterval(function(){
+    resendCd--;
+    btn.textContent='Resend OTP ('+(resendCd>0?resendCd+'s':'')+')';
+    if(resendCd<=0){ clearInterval(iv); btn.textContent='Resend OTP'; btn.style.color='var(--cyan)'; }
+  },1000);
+};
+
+/* ── FINAL REGISTER ── */
+window.register=function(){
+  var otp=document.getElementById('otp').value;
+  var terms=document.getElementById('termsChk').checked;
+  var age=document.getElementById('ageChk').checked;
+  var ok=true;
+
+  if(otp.length!==6){ showErr('otp','errOtp'); ok=false; } else clearErr('otp','errOtp');
+  if(!terms || !age){ document.getElementById('errTerms').classList.add('show'); ok=false; }
+  else document.getElementById('errTerms').classList.remove('show');
+
+  if(!ok){ toast('⚠ Complete all fields above'); return; }
+
+  // Simulate registration
+  var btn=document.getElementById('registerBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Creating account…';
+  setTimeout(function(){
+    // Show success
+    document.getElementById('step3').style.display='none';
+    document.getElementById('successScreen').style.display='block';
+    // Update step indicators to all done
+    for(var i=1;i<=3;i++){
+      document.getElementById('sc'+i).className='step-circle done';
+      document.getElementById('sl'+i).className='step-lbl done';
+    }
+    for(var j=1;j<=2;j++) document.getElementById('line'+j).className='step-line done';
+    toast('🎉 Account created successfully!');
+  },1600);
+};
+
+})();
+</script>
+</body>
+</html>
